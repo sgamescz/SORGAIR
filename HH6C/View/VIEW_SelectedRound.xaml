@@ -267,6 +267,7 @@
             <ItemsControl
                 Margin="10,0,10,9"
                 IsTabStop="False"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                 ItemsSource="{Binding Players_Actual_Flying}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -278,9 +279,8 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel>
+                        <StackPanel MinWidth="100">
                             <Button
-                                Width="Auto"
                                 Height="35"
                                 Margin="5,5,5,0"
                                 HorizontalAlignment="Stretch"
@@ -371,20 +371,26 @@
 
         </mah:MetroHeader>
 
-        <UniformGrid Margin="0,770,0,10" Rows="1">
+        <Grid Margin="0,770,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Button
+                Grid.Column="0"
                 Margin="10,0,5,0"
                 Click="Button_PREW_ROUND"
                 Content="{Binding BIND_PREWROUND_TEXT}"
                 IsEnabled="{Binding BIND_MAINTIME_ISSTOPED}"
                 Style="{StaticResource MahApps.Styles.Button}" />
             <Button
+                Grid.Column="1"
                 Margin="0,0,10,0"
                 Click="Button_NEXT_ROUND"
                 Content="{Binding BIND_NEXTROUND_TEXT}"
                 IsEnabled="{Binding BIND_MAINTIME_ISSTOPED}"
                 Style="{StaticResource MahApps.Styles.Button}" />
-        </UniformGrid>
+        </Grid>
 
         <mah:FlyoutsControl
             Height="427"
@@ -582,6 +588,7 @@
                                         Height="149"
                                         Margin="0,0,0,0"
                                         VerticalAlignment="Top"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                         ItemsSource="{Binding MODEL_CONTEST_AVAIABLE_REFLYGROUP}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -594,6 +601,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Border
+                                                    MinWidth="100"
                                                     Margin="2"
                                                     BorderBrush="{DynamicResource MahApps.Brushes.Gray9}"
                                                     BorderThickness="2">
@@ -605,7 +613,6 @@
 
                                                                 <mah:Tile
                                                             Title="{Binding GROUPNAME}"
-                                                            Width="Auto"
                                                                     Height="90"
                                                             Margin="0,1,0,1"
                                                             HorizontalAlignment="Stretch"

@@ -1,4 +1,4 @@
-Ôªø
+
 using System.Windows;
 using System;
 using System.Threading;
@@ -16,35 +16,36 @@ using System.Windows.Controls;
 using System.Threading.Tasks;
 
 
+using WpfApp6.Helper;
 namespace SORGAIR
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro exres.xaml
+    /// InterakËnÌ logika pro exres.xaml
     /// </summary>
     public partial class exres : MetroWindow
     {
 
         private MODEL_ViewModel VM => this.DataContext as MODEL_ViewModel;
         private DispatcherTimer scrollTimer;
-        private bool scrollDown = true; // Smƒõr scrollov√°n√≠
+        private bool scrollDown = true; // SmÏr scrollov·nÌ
         private ScrollViewer dataGridScrollViewer; private int rowsPerPage;
-        private int countdownValue = 10;  // Nastaven√≠ d√©lky intervalu na 10 sekund
-        private const double smoothScrollDuration = 5; // Doba trv√°n√≠ posunu v sekund√°ch
-        private const int timerInterval = 1000; // Interval ƒçasovaƒçe v milisekund√°ch
-        private double smoothScrollIncrement; // Inkrement pro plynul√Ω posun
+        private int countdownValue = 10;  // NastavenÌ dÈlky intervalu na 10 sekund
+        private const double smoothScrollDuration = 5; // Doba trv·nÌ posunu v sekund·ch
+        private const int timerInterval = 1000; // Interval ËasovaËe v milisekund·ch
+        private double smoothScrollIncrement; // Inkrement pro plynul˝ posun
 
         public exres(MODEL_ViewModel viewModel)
         {
             InitializeComponent();
 
-            // Nastaven√≠ DataContext, VM se automaticky odvod√≠ z tohoto DataContext
+            // NastavenÌ DataContext, VM se automaticky odvodÌ z tohoto DataContext
             this.DataContext = viewModel;
             rowsPerPage = (int)(dataGrid_clasic_results.ActualHeight / dataGrid_clasic_results.RowHeight);
 
             var langcode = SORGAIR.Properties.Settings.Default.Languagecode;
             Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(langcode);
 
-            // Proto≈æe VM je nyn√≠ odvozeno z DataContext, m≈Ø≈æeme volat metody p≈ô√≠mo na VM
+            // Protoûe VM je nynÌ odvozeno z DataContext, m˘ûeme volat metody p¯Ìmo na VM
             InitializeDatabaseAsync();
         }
 
@@ -53,8 +54,8 @@ namespace SORGAIR
             await VM.SQL_OPENCONNECTION("SORG");
             VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "pozadi");
             VM.typpozadi = VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "");
-            Console.WriteLine(VM.typpozadi);
-            Console.WriteLine("xx");
+            DebugLogger.Log(DebugCategory.GENERAL, VM.typpozadi);
+            DebugLogger.Log(DebugCategory.GENERAL, "xx");
 
             VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='popredi' ", "popredi");
             VM.SQL_CLOSECONNECTION("SORG");
@@ -62,7 +63,7 @@ namespace SORGAIR
             {
                 dataGridScrollViewer = FindVisualChild<ScrollViewer>(dataGrid_clasic_results);
                 InitializeScrolling();
-                countdownLabel.Content = $"{countdownValue}s do dal≈°√≠ho posunu";
+                countdownLabel.Content = $"{countdownValue}s do dalöÌho posunu";
             };
 
             upravitdatagrid();
@@ -71,7 +72,7 @@ namespace SORGAIR
         public void upravitdatagrid()
         {
 
-            // V konstruktoru nebo p≈ôi otev√≠r√°n√≠ okna
+            // V konstruktoru nebo p¯i otevÌr·nÌ okna
             for (int i = 0; i < dataGrid_clasic_results.Columns.Count; i++)
             {
                 dataGrid_clasic_results.Columns[i].Visibility = VM.GetColumnVisibility(i);
@@ -139,11 +140,11 @@ namespace SORGAIR
 
         private void InitializeScrolling()
         {
-            // Vypoƒç√≠tat inkrement pro plynul√Ω posun, inkrement mus√≠ b√Ωt vƒõt≈°√≠, nap≈ô√≠klad alespo≈à 5 pixel≈Ø na posun
-            int minIncrement = 5; // minim√°ln√≠ pixelov√Ω posun pro viditeln√Ω efekt
+            // VypoËÌtat inkrement pro plynul˝ posun, inkrement musÌ b˝t vÏtöÌ, nap¯Ìklad alespoÚ 5 pixel˘ na posun
+            int minIncrement = 5; // minim·lnÌ pixelov˝ posun pro viditeln˝ efekt
             int totalSteps = (int)(smoothScrollDuration * 10000 / timerInterval);
             smoothScrollIncrement = Math.Max(minIncrement, dataGridScrollViewer.ViewportHeight / totalSteps);
-            Console.WriteLine("Smooth Scroll Increment: " + smoothScrollIncrement);  // Ladƒõn√≠: Vypsat inkrement
+            DebugLogger.Log(DebugCategory.GENERAL, "Smooth Scroll Increment: " + smoothScrollIncrement);  // LadÏnÌ: Vypsat inkrement
 
             scrollTimer = new DispatcherTimer();
             scrollTimer.Interval = TimeSpan.FromMilliseconds(timerInterval);
@@ -154,13 +155,13 @@ namespace SORGAIR
         private void ScrollTimer_Tick(object sender, EventArgs e)
         {
             countdownValue--;
-            Console.WriteLine("Countdown Value: " + countdownValue);  // Ladƒõn√≠: Vypsat zb√Ωvaj√≠c√≠ ƒças
+            DebugLogger.Log(DebugCategory.GENERAL, "Countdown Value: " + countdownValue);  // LadÏnÌ: Vypsat zb˝vajÌcÌ Ëas
             if (countdownValue <= 0)
             {
                 PerformSmoothScroll();
                 countdownValue = 10;  // Reset countdown after a full scroll
             }
-            countdownLabel.Content = $"{countdownValue}s do dal≈°√≠ho posunu v kole {VM.BIND_ROUNDS_IN_RESULTS}";
+            countdownLabel.Content = $"{countdownValue}s do dalöÌho posunu v kole {VM.BIND_ROUNDS_IN_RESULTS}";
         }
         private void PerformSmoothScroll()
         {
@@ -168,7 +169,7 @@ namespace SORGAIR
 
             double currentOffset = dataGridScrollViewer.VerticalOffset;
             double maxOffset = dataGridScrollViewer.ExtentHeight - dataGridScrollViewer.ViewportHeight;
-            Console.WriteLine("Current Offset: " + currentOffset);  // Ladƒõn√≠: Vypsat aktu√°ln√≠ offset
+            DebugLogger.Log(DebugCategory.GENERAL, "Current Offset: " + currentOffset);  // LadÏnÌ: Vypsat aktu·lnÌ offset
 
             double newOffset;
             if (scrollDown)
@@ -178,7 +179,7 @@ namespace SORGAIR
                 if (newOffset >= maxOffset)
                 {
                     scrollDown = false;  // Change direction
-                    Console.WriteLine("Reached max offset. Changing direction to up.");  // Ladƒõn√≠
+                    DebugLogger.Log(DebugCategory.GENERAL, "Reached max offset. Changing direction to up.");  // LadÏnÌ
                 }
             }
             else
@@ -188,7 +189,7 @@ namespace SORGAIR
                 if (newOffset <= 0)
                 {
                     scrollDown = true;  // Change direction
-                    Console.WriteLine("Reached min offset. Changing direction to down.");  // Ladƒõn√≠
+                    DebugLogger.Log(DebugCategory.GENERAL, "Reached min offset. Changing direction to down.");  // LadÏnÌ
                 }
             }
         }
@@ -204,7 +205,7 @@ namespace SORGAIR
             {
                 if (dataGridScrollViewer.VerticalOffset >= maxOffset)
                 {
-                    scrollDown = false;  // Zmƒõnit smƒõr na scrollov√°n√≠ nahoru
+                    scrollDown = false;  // ZmÏnit smÏr na scrollov·nÌ nahoru
                     dataGridScrollViewer.ScrollToVerticalOffset(dataGridScrollViewer.VerticalOffset - offsetStep);
                 }
                 else
@@ -216,7 +217,7 @@ namespace SORGAIR
             {
                 if (dataGridScrollViewer.VerticalOffset <= 0)
                 {
-                    scrollDown = true;  // Zmƒõnit smƒõr na scrollov√°n√≠ dol≈Ø
+                    scrollDown = true;  // ZmÏnit smÏr na scrollov·nÌ dol˘
                     dataGridScrollViewer.ScrollToVerticalOffset(dataGridScrollViewer.VerticalOffset + offsetStep);
                 }
                 else
@@ -225,9 +226,9 @@ namespace SORGAIR
                 }
             }
 
-            // Reset odpoƒçtu po ka≈æd√©m posunu
+            // Reset odpoËtu po kaûdÈm posunu
             countdownValue = 10;
-            countdownLabel.Content = $"{countdownValue}s do dal≈°√≠ho posunu"; // Okam≈æit√° aktualizace Labelu
+            countdownLabel.Content = $"{countdownValue}s do dalöÌho posunu"; // Okamûit· aktualizace Labelu
         }
         private static T FindVisualChild<T>(DependencyObject obj) where T : DependencyObject
         {

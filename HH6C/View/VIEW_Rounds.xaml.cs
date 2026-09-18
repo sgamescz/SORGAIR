@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,6 +13,7 @@ using System.Threading;
 
 
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
@@ -44,8 +45,11 @@ namespace WpfApp6.View
                 VM.MODEL_CONTEST_GROUPS[i].ISSELECTED = "---";
             }
 
-            Console.WriteLine(VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_VIEWED_ROUND, "", false));
-            Console.WriteLine("XXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_VIEWED_ROUND, "", false).ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXX");
+            if (VM.BIND_VIEWED_GROUP <= 0) { 
+                VM.BIND_VIEWED_GROUP = 1; 
+            }
             if (VM.BIND_VIEWED_GROUP > VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_VIEWED_ROUND,"",false)) { 
                 VM.BIND_VIEWED_GROUP = VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_VIEWED_ROUND, "", false); 
             }
@@ -100,11 +104,11 @@ namespace WpfApp6.View
             if (_tmp_selected_group > VM.BIND_SQL_SOUTEZ_GROUPS) { _tmp_selected_group = 1; _tmp_selected_round += 1; }
             if (_tmp_selected_round > VM.MODEL_CONTEST_ROUNDS.Count)
             {
-                VM.BIND_NEXTROUND_TEXT = "≈Ω√°dny dal≈°√≠ let nen√≠ k dispozici";
+                VM.BIND_NEXTROUND_TEXT = "é·dny dalöÌ let nenÌ k dispozici";
             }
             else
             {
-                VM.BIND_NEXTROUND_TEXT = "Vybrat dal≈°√≠ let : " + _tmp_selected_round + " / " + _tmp_selected_group;
+                VM.BIND_NEXTROUND_TEXT = "Vybrat dalöÌ let : " + _tmp_selected_round + " / " + _tmp_selected_group;
             }
 
             VM.BINDING_selectedmenuindex = 8;
@@ -139,7 +143,7 @@ namespace WpfApp6.View
             if (startpoint == 0) { VM.BIND_SCOREENTRY_ROUND_STARTPOINT = VM.BIND_VIEWED_STARTPOINT; } else { VM.BIND_SCOREENTRY_ROUND_STARTPOINT = startpoint; }
 
 
-            Console.WriteLine(VM.BIND_SCOREENTRY_ROUND_ROUND + "_" + VM.BIND_SCOREENTRY_ROUND_GROUP + "_" + VM.BIND_SCOREENTRY_ROUND_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SCOREENTRY_ROUND_ROUND + "_" + VM.BIND_SCOREENTRY_ROUND_GROUP + "_" + VM.BIND_SCOREENTRY_ROUND_STARTPOINT);
 
             VM.FUNCTION_SCOREENTRY_FROMROUNDSLIST_LOAD_USERDATA(0, 0, 0);
             scoreentry.IsOpen = true;
@@ -180,7 +184,7 @@ namespace WpfApp6.View
             }
             catch (Exception aaa)
             {
-                Console.WriteLine(aaa.Message);
+                DebugLogger.Log(DebugCategory.GENERAL, aaa.Message);
             }
 
 
@@ -203,7 +207,7 @@ namespace WpfApp6.View
                 _zapisujiscore = true;
 
 
-                Console.WriteLine(quick_partial_save);
+                DebugLogger.Log(DebugCategory.GENERAL, quick_partial_save.ToString());
 
                 if (quick_partial_save == true)
                 {
@@ -290,7 +294,7 @@ namespace WpfApp6.View
                         _RAWSCORE = _time_points + _height_points + _landings;
 
 
-                        Console.WriteLine("_RAWSCORE is " + _RAWSCORE);
+                        DebugLogger.Log(DebugCategory.GENERAL, "_RAWSCORE is " + _RAWSCORE);
 
                         if (scoreentry_penlocal.SelectedIndex >= 0)
                         {
@@ -313,8 +317,8 @@ namespace WpfApp6.View
                         }
 
 
-                        Console.WriteLine("pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
-                        Console.WriteLine("fixed rawscore is " + _RAWSCORE);
+                        DebugLogger.Log(DebugCategory.GENERAL, "pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
+                        DebugLogger.Log(DebugCategory.GENERAL, "fixed rawscore is " + _RAWSCORE);
 
 
                         if (_time > VM.MODEL_CONTEST_RULES[0].TIME1LIMIT && VM.MODEL_CONTEST_RULES[0].DELETEALL1 == true)
@@ -349,8 +353,8 @@ namespace WpfApp6.View
                         VM.FUNCTION_SCOREENTRY_SAVE_SCORE(VM.BIND_SCOREENTRY_ROUND_ROUND, VM.BIND_SCOREENTRY_ROUND_GROUP, VM.BIND_SCOREENTRY_ROUND_STARTPOINT, VM.Player_Selected_Roundlist[0].ID, VM.BINDING_Timer_listofminutes[scoreentry_minutes.SelectedIndex].Value, VM.BINDING_Timer_listofseconds[scoreentry_seconds.SelectedIndex].Value, VM.BINDING_Timer_listoflandings[scoreentry_landing.SelectedIndex].VALUE, VM.BINDING_Timer_listofheights[scoreentry_height.SelectedIndex].Value, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].ID, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].ID, VM.Player_Selected_Roundlist[0].SCORE_RAW, VM.Player_Selected_Roundlist[0].SCORE_PREP, isnondeletable.IsOn,false);
                         VM.Player_Selected_Roundlist[0].SCORE_RAW = _RAWSCORE_STR;
                         VM.Player_Selected_Roundlist[0].SCORE_PREP = _PREPSCORE_STR;
-                        Console.WriteLine(VM.Player_Selected_Roundlist[0].SCORE_RAW);
-                        Console.WriteLine(VM.Player_Selected_Roundlist[0].SCORE_PREP);
+                        DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected_Roundlist[0].SCORE_RAW);
+                        DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected_Roundlist[0].SCORE_PREP);
                         aktualscore.Content = "SCORE : " + VM.Player_Selected_Roundlist[0].SCORE_PREP + " ==  [ RAW : " + VM.Player_Selected_Roundlist[0].SCORE_RAW + " ]";
 
 
@@ -536,7 +540,7 @@ namespace WpfApp6.View
 
                     }
 
-                    Console.WriteLine("jdu hledat dalsi startoviste abych otevrel score entry");
+                    DebugLogger.Log(DebugCategory.GENERAL, "jdu hledat dalsi startoviste abych otevrel score entry");
 
                     int TMP_BIND_VIEWED_STARTPOINT;
                     TMP_BIND_VIEWED_STARTPOINT = VM.BIND_SCOREENTRY_ROUND_STARTPOINT;
@@ -544,21 +548,21 @@ namespace WpfApp6.View
 
                     if (VM.BIND_SQL_SOUTEZ_ENTRYSTYLENEXT == true)
                     {
-                        Console.WriteLine("VM.BIND_SCOREENTRY_ROUND_STARTPOINT" + VM.BIND_SCOREENTRY_ROUND_STARTPOINT);
-                        Console.WriteLine("VM.BIND_SQL_SOUTEZ_STARTPOINTS" + VM.BIND_SQL_SOUTEZ_STARTPOINTS);
+                        DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SCOREENTRY_ROUND_STARTPOINT" + VM.BIND_SCOREENTRY_ROUND_STARTPOINT);
+                        DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SQL_SOUTEZ_STARTPOINTS" + VM.BIND_SQL_SOUTEZ_STARTPOINTS);
                     znova:
                         if (TMP_BIND_VIEWED_STARTPOINT < VM.BIND_SQL_SOUTEZ_STARTPOINTS)
                         {
                             TMP_BIND_VIEWED_STARTPOINT += 1;
                             if (int.Parse(VM.SQL_READSOUTEZDATA("select userid from score where rnd=" + VM.BIND_SCOREENTRY_ROUND_ROUND + " and grp=" + VM.BIND_SCOREENTRY_ROUND_GROUP + " and stp=" + TMP_BIND_VIEWED_STARTPOINT, "")) > 0)
                             {
-                                Console.WriteLine("show_scoreentry_form");
+                                DebugLogger.Log(DebugCategory.GENERAL, "show_scoreentry_form");
                                 VM.BIND_SCOREENTRY_ROUND_STARTPOINT = TMP_BIND_VIEWED_STARTPOINT;
                                 show_scoreentry_form(VM.BIND_SCOREENTRY_ROUND_ROUND, VM.BIND_SCOREENTRY_ROUND_GROUP, VM.BIND_SCOREENTRY_ROUND_STARTPOINT);
                             }
                             else
                             {
-                                Console.WriteLine("goto znova");
+                                DebugLogger.Log(DebugCategory.GENERAL, "goto znova");
                                 goto znova;
                             }
                         }
@@ -583,7 +587,7 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             int kolikrattamje = 0;
             bool bylachyba = false;
@@ -596,7 +600,7 @@ namespace WpfApp6.View
                 if (kolikrattamje != VM.BIND_SQL_SOUTEZ_ROUNDS)
                 {
                     bylachyba = true;
-                    var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " ma jin√Ω poƒçet z√°znam≈Ø ne≈æ kolik je kol : " + VM.BIND_SQL_SOUTEZ_ROUNDS + " vs " + kolikrattamje);
+                    var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " ma jin˝ poËet z·znam˘ neû kolik je kol : " + VM.BIND_SQL_SOUTEZ_ROUNDS + " vs " + kolikrattamje);
                 }
 
 
@@ -609,7 +613,7 @@ namespace WpfApp6.View
 
             if (bylachyba is true)
             {
-                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Pozor, nƒõco je ≈°patnƒõ. Doporuƒçuji provƒõ≈ôit zm√≠nƒõn√© soutƒõ≈æ√≠c√≠ a zapsat jim znova score");
+                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Pozor, nÏco je öpatnÏ. DoporuËuji provÏ¯it zmÌnÏnÈ soutÏûÌcÌ a zapsat jim znova score");
             }
         }
 

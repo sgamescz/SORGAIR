@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,10 +9,11 @@ using System.Globalization;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 using System.Threading;
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro FirstView.xaml
+    /// InterakËnÌ logika pro FirstView.xaml
     /// </summary>
     public partial class selectedround : UserControl
     {
@@ -47,15 +48,15 @@ namespace WpfApp6.View
         private async void maintimer_stop_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Zastaven√≠ odpoƒçtu", "Opravdu chce≈° ukonƒçit aktu√°ln√≠ odpoƒçet ƒçasu ??", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("ZastavenÌ odpoËtu", "Opravdu chceö ukonËit aktu·lnÌ odpoËet Ëasu ??", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Negative)
             {
-                Console.WriteLine("No");
+                DebugLogger.Log(DebugCategory.GENERAL, "No");
             }
             else
             {
-                Console.WriteLine("yes");
+                DebugLogger.Log(DebugCategory.GENERAL, "yes");
 
               
 
@@ -74,11 +75,11 @@ namespace WpfApp6.View
         private void maintimer_play_Click(object sender, RoutedEventArgs e)
         {
 
-            //Console.WriteLine(VM.MODEL_CONTEST_SOUNDS_MAIN.Count);
+            //DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTEST_SOUNDS_MAIN.Count);
 
             //for (int i = 0; i < VM.MODEL_CONTEST_SOUNDS_MAIN.Count; i++)
             //{
-            //   Console.WriteLine(VM.MODEL_CONTEST_SOUNDS_MAIN[i].VALUE.ToString() + " --- " + VM.MODEL_CONTEST_SOUNDS_MAIN[i].TEXTVALUE.ToString());
+            //   DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTEST_SOUNDS_MAIN[i].VALUE.ToString() + " --- " + VM.MODEL_CONTEST_SOUNDS_MAIN[i].TEXTVALUE.ToString());
             //}
 
 
@@ -119,7 +120,7 @@ namespace WpfApp6.View
             if (startpoint == 0) { VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT = VM.BIND_SELECTED_STARTPOINT; } else { VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT = startpoint; }
 
 
-            Console.WriteLine(VM.BIND_SCOREENTRY_SELECTEDROUND_ROUND + "_" + VM.BIND_SCOREENTRY_SELECTEDROUND_GROUP + "_" + VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SCOREENTRY_SELECTEDROUND_ROUND + "_" + VM.BIND_SCOREENTRY_SELECTEDROUND_GROUP + "_" + VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT);
             VM.FUNCTION_SCOREENTRY_LOAD_USERDATA(VM.BIND_SCOREENTRY_SELECTEDROUND_ROUND, VM.BIND_SCOREENTRY_SELECTEDROUND_GROUP, VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT);
             scoreentry.IsOpen = true;
             scoreentry_minutes.Focus();
@@ -165,13 +166,13 @@ namespace WpfApp6.View
 
                 if (tmp_cosepocita == "1")
                 {
-                    VM.BIND_DATA_OPAKOVACIHO_LETU = "Aktu√°lnƒõ se poƒç√≠t√° POUZE v√Ωsledek z opakovac√≠ho letu";
+                    VM.BIND_DATA_OPAKOVACIHO_LETU = "Aktu·lnÏ se poËÌt· POUZE v˝sledek z opakovacÌho letu";
                     //refly_what_count.IsEnabled = true;
                     refly_what_count_edit.IsOn = true;
                 }
                 else
                 {
-                    VM.BIND_DATA_OPAKOVACIHO_LETU = "Aktu√°lnƒõ se poƒç√≠t√° lep≈°√≠ v√Ωsledek z obou let≈Ø";
+                    VM.BIND_DATA_OPAKOVACIHO_LETU = "Aktu·lnÏ se poËÌt· lepöÌ v˝sledek z obou let˘";
                     refly_what_count_edit.IsOn = false;
                     //refly_what_count.IsEnabled = false;
                 }
@@ -221,7 +222,7 @@ namespace WpfApp6.View
             {
                 _zapisujiscore = true;
 
-                Console.WriteLine(quick_partial_save);
+                DebugLogger.Log(DebugCategory.GENERAL, quick_partial_save.ToString());
 
             if (quick_partial_save == true)
             {
@@ -304,7 +305,7 @@ namespace WpfApp6.View
                 _RAWSCORE = _time_points + _height_points + _landings;
 
 
-                Console.WriteLine("_RAWSCORE is " + _RAWSCORE);
+                DebugLogger.Log(DebugCategory.GENERAL, "_RAWSCORE is " + _RAWSCORE);
 
                 if (scoreentry_penlocal.SelectedIndex >= 0 )
                 {
@@ -327,8 +328,8 @@ namespace WpfApp6.View
                 }
 
 
-                Console.WriteLine("pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
-                Console.WriteLine("fixed rawscore is " + _RAWSCORE);
+                DebugLogger.Log(DebugCategory.GENERAL, "pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
+                DebugLogger.Log(DebugCategory.GENERAL, "fixed rawscore is " + _RAWSCORE);
 
 
                 if (_time > VM.MODEL_CONTEST_RULES[0].TIME1LIMIT && VM.MODEL_CONTEST_RULES[0].DELETEALL1 == true)
@@ -363,8 +364,8 @@ namespace WpfApp6.View
                 VM.FUNCTION_SCOREENTRY_SAVE_SCORE(VM.BIND_SCOREENTRY_SELECTEDROUND_ROUND, VM.BIND_SCOREENTRY_SELECTEDROUND_GROUP, VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT, VM.Player_Selected[0].ID, VM.BINDING_Timer_listofminutes[scoreentry_minutes.SelectedIndex].Value, VM.BINDING_Timer_listofseconds[scoreentry_seconds.SelectedIndex].Value, VM.BINDING_Timer_listoflandings[scoreentry_landing.SelectedIndex].VALUE , VM.BINDING_Timer_listofheights[scoreentry_height.SelectedIndex].Value, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].ID, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].ID, VM.Player_Selected[0].SCORE_RAW, VM.Player_Selected[0].SCORE_PREP, isnondeletable.IsOn,false);
                 VM.Player_Selected[0].SCORE_RAW = _RAWSCORE_STR;
                 VM.Player_Selected[0].SCORE_PREP = _PREPSCORE_STR;
-                Console.WriteLine(VM.Player_Selected[0].SCORE_RAW);
-                Console.WriteLine(VM.Player_Selected[0].SCORE_PREP);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected[0].SCORE_RAW);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected[0].SCORE_PREP);
 
                 aktualscore.Content = "SCORE : " + VM.Player_Selected[0].SCORE_PREP + " ==  [ RAW : " + VM.Player_Selected[0].SCORE_RAW + " ]";
 
@@ -562,8 +563,8 @@ namespace WpfApp6.View
 
                     if (VM.BIND_SQL_SOUTEZ_ENTRYSTYLENEXT == true)
                 {
-                    Console.WriteLine("VM.BIND_SELECTED_STARTPOINT" + VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT);
-                    Console.WriteLine("VM.BIND_SQL_SOUTEZ_STARTPOINTS" + VM.BIND_SQL_SOUTEZ_STARTPOINTS);
+                    DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SELECTED_STARTPOINT" + VM.BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT);
+                    DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SQL_SOUTEZ_STARTPOINTS" + VM.BIND_SQL_SOUTEZ_STARTPOINTS);
 
                     znova:
                     if (TMP_BIND_VIEWED_STARTPOINT < VM.BIND_SQL_SOUTEZ_STARTPOINTS)
@@ -605,7 +606,7 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             int kolikrattamje = 0;
             bool bylachyba = false;
@@ -618,7 +619,7 @@ namespace WpfApp6.View
                     if (kolikrattamje != VM.BIND_SQL_SOUTEZ_ROUNDS)
                     {
                         bylachyba = true;
-                        var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " ma jin√Ω poƒçet z√°znam≈Ø ne≈æ kolik je kol : " + VM.BIND_SQL_SOUTEZ_ROUNDS + " vs " + kolikrattamje);
+                        var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " ma jin˝ poËet z·znam˘ neû kolik je kol : " + VM.BIND_SQL_SOUTEZ_ROUNDS + " vs " + kolikrattamje);
                     }
 
 
@@ -631,7 +632,7 @@ namespace WpfApp6.View
 
             if (bylachyba is true)
             {
-                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Pozor, nƒõco je ≈°patnƒõ. Doporuƒçuji provƒõ≈ôit zm√≠nƒõn√© soutƒõ≈æ√≠c√≠ a zapsat jim znova score");
+                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Pozor, nÏco je öpatnÏ. DoporuËuji provÏ¯it zmÌnÏnÈ soutÏûÌcÌ a zapsat jim znova score");
             }
         }
 
@@ -662,7 +663,7 @@ namespace WpfApp6.View
 
         private void scoreentry_minutes_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            aktualscore.Content = "-- Nezn√°mo --";
+            aktualscore.Content = "-- Nezn·mo --";
             Console.Write("scoreentry.IsOpen" + _isscoreentryopen);
             try
             {
@@ -681,7 +682,7 @@ namespace WpfApp6.View
             }
             catch (Exception aaa)
             {
-                Console.WriteLine(aaa.Message);
+                DebugLogger.Log(DebugCategory.GENERAL, aaa.Message);
             }
 
 
@@ -724,8 +725,8 @@ namespace WpfApp6.View
             VM.SQL_SAVESOUTEZDATA("update score set userid=" + VM.Player_Selected[0].ID + ", entered='False' where rnd=" + VM.BIND_SELECTED_ROUND + " and grp=" + int.Parse(tagbutton.Tag.ToString()) + " and stp=" + tmp_first_empty_stp + "");
             VM.SQL_SAVESOUTEZDATA("update matrix set user=" + VM.Player_Selected[0].ID + " where rnd=" + VM.BIND_SELECTED_ROUND + " and grp="+ int.Parse(tagbutton.Tag.ToString()) + " and stp=" + tmp_first_empty_stp + "");
            
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("P≈ôi≈ôazen√≠ refly", "Soutƒõ≈æ√≠c√≠ byl za≈ôazen k opravn√©mu letu", MessageDialogStyle.Affirmative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("P¯i¯azenÌ refly", "SoutÏûÌcÌ byl za¯azen k opravnÈmu letu", MessageDialogStyle.Affirmative);
 
 
             VM.FUNCTION_CHECK_ENTERED_ALL();
@@ -759,11 +760,11 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odstranƒõn√≠ refly", "Opravdu chce≈° odebrat opravn√Ω let a jeho v√Ωsledky?", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("OdstranÏnÌ refly", "Opravdu chceö odebrat opravn˝ let a jeho v˝sledky?", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Negative)
             {
-                Console.WriteLine("No");
+                DebugLogger.Log(DebugCategory.GENERAL, "No");
             }
             else
             {
@@ -784,11 +785,11 @@ namespace WpfApp6.View
 
                 if (VM.SQL_READSOUTEZDATA("select type from groups where masterround="+ to_rnd + " and groupnumber="+ to_grp, "") == "refly") { 
                    
-                    Console.WriteLine("v refly groupe zustalo lidi:" + tmp_pozustalych_v_refly_skupine);
+                    DebugLogger.Log(DebugCategory.GENERAL, "v refly groupe zustalo lidi:" + tmp_pozustalych_v_refly_skupine);
                     if (tmp_pozustalych_v_refly_skupine == 0)
     
                     {
-                        Console.WriteLine("ma≈æu v≈°e po pr√°zn√© refly skupinƒõ");
+                        DebugLogger.Log(DebugCategory.GENERAL, "maûu vöe po pr·znÈ refly skupinÏ");
                         VM.SQL_SAVESOUTEZDATA("delete from groups where masterround=" + to_rnd + " and groupnumber = " + to_grp);
                         VM.SQL_SAVESOUTEZDATA("delete from score where rnd=" + to_rnd + " and grp = " + to_grp);
                         VM.SQL_SAVESOUTEZDATA("delete from matrix where rnd=" + to_rnd + " and grp = " + to_grp);
@@ -921,11 +922,11 @@ namespace WpfApp6.View
 
 
             string pocetvolnychmistvposledniskupine = (VM.SQL_READSOUTEZDATA("select ifnull(count(user),0) from matrix where rnd=" + VM.BIND_SELECTED_ROUND + " and grp = " + VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_SELECTED_ROUND, "", false) + " and user=0", ""));
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (int.Parse(pocetvolnychmistvposledniskupine) > 0 & VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_SELECTED_ROUND, "", false) > VM.BIND_SQL_SOUTEZ_GROUPS)
             {
-                MessageDialogResult resultx = await currentWindow.ShowMessageAsync("POZOR","Nen√≠ vhodn√© vytv√°≈ôet dal≈°√≠ opravnou skupinu kdy≈æ p≈ôedchoz√≠ nen√≠ zcela zaplnƒõna soutƒõ≈æ√≠c√≠ma!!Chcete ji i tak vytvo≈ôit ?", MessageDialogStyle.AffirmativeAndNegative);
+                MessageDialogResult resultx = await currentWindow.ShowMessageAsync("POZOR","NenÌ vhodnÈ vytv·¯et dalöÌ opravnou skupinu kdyû p¯edchozÌ nenÌ zcela zaplnÏna soutÏûÌcÌma!!Chcete ji i tak vytvo¯it ?", MessageDialogStyle.AffirmativeAndNegative);
                 if (resultx == MessageDialogResult.Negative) { goto nedelatnic; }
 
             }
@@ -936,7 +937,7 @@ namespace WpfApp6.View
 
             FUNCTION_CREATE_REFLY_GROUP_AND_ADD_COMPETITOR(VM.BIND_SELECTED_ROUND);
 
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("P≈ôi≈ôazen√≠ refly", "Soutƒõ≈æ√≠c√≠ byl za≈ôazen k opravn√©mu letu", MessageDialogStyle.Affirmative);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("P¯i¯azenÌ refly", "SoutÏûÌcÌ byl za¯azen k opravnÈmu letu", MessageDialogStyle.Affirmative);
 
             VM.FUNCTION_CHECK_ENTERED_ALL();
             VM.FUNCTION_ROUNDS_LOAD_ROUNDS();
@@ -967,11 +968,11 @@ namespace WpfApp6.View
         private async void create_refly_and_add_random_Click(object sender, RoutedEventArgs e)
         {
             string pocetvolnychmistvposledniskupine = (VM.SQL_READSOUTEZDATA("select ifnull(count(user),0) from matrix where rnd=" + VM.BIND_SELECTED_ROUND + " and grp = " + VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_SELECTED_ROUND, "", false) + " and user=0", ""));
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (int.Parse(pocetvolnychmistvposledniskupine) > 0 & VM.FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(VM.BIND_SELECTED_ROUND, "", false) > VM.BIND_SQL_SOUTEZ_GROUPS)
             {
-                MessageDialogResult resultx = await currentWindow.ShowMessageAsync("POZOR", "Nen√≠ vhodn√© vytv√°≈ôet dal≈°√≠ opravnou skupinu kdy≈æ p≈ôedchoz√≠ nen√≠ zcela zaplnƒõna soutƒõ≈æ√≠c√≠ma!!Chcete ji i tak vytvo≈ôit ?", MessageDialogStyle.AffirmativeAndNegative);
+                MessageDialogResult resultx = await currentWindow.ShowMessageAsync("POZOR", "NenÌ vhodnÈ vytv·¯et dalöÌ opravnou skupinu kdyû p¯edchozÌ nenÌ zcela zaplnÏna soutÏûÌcÌma!!Chcete ji i tak vytvo¯it ?", MessageDialogStyle.AffirmativeAndNegative);
                 if (resultx == MessageDialogResult.Negative) { goto nedelatnic; }
 
             }
@@ -980,13 +981,13 @@ namespace WpfApp6.View
 
             int _novareflyskupina = FUNCTION_CREATE_REFLY_GROUP_AND_ADD_COMPETITOR(VM.BIND_SELECTED_ROUND);
 
-            MessageDialogResult uvodnimsgbox = await currentWindow.ShowMessageAsync("P≈ôi≈ôazen√≠ refly", "Soutƒõ≈æ√≠c√≠ byl za≈ôazen k opravn√©mu letu", MessageDialogStyle.Affirmative);
+            MessageDialogResult uvodnimsgbox = await currentWindow.ShowMessageAsync("P¯i¯azenÌ refly", "SoutÏûÌcÌ byl za¯azen k opravnÈmu letu", MessageDialogStyle.Affirmative);
 
 
             var mySettings = new MetroDialogSettings()
             {
-                AffirmativeButtonText = "P≈ôidat vylosovan√©ho",
-                NegativeButtonText = "Vylosovat jin√©ho",
+                AffirmativeButtonText = "P¯idat vylosovanÈho",
+                NegativeButtonText = "Vylosovat jinÈho",
                 FirstAuxiliaryButtonText = "Konec", 
                 ColorScheme = MetroDialogColorScheme.Theme
             };
@@ -999,7 +1000,7 @@ znovalosovat:
             int _pocetvolnychstartovist = int.Parse(VM.SQL_READSOUTEZDATA("select count(userid) from refly where rnd_to = " + VM.BIND_SELECTED_ROUND + " and grp_to=" + _novareflyskupina, ""))+1;
 
 
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("P≈ôid√°n√≠ dal≈°√≠ho soutƒõ≈æ√≠c√≠ho do refly", "Pro refly byl na pozici " + _pocetvolnychstartovist + "/" + VM.BIND_SQL_SOUTEZ_STARTPOINTS + " vylosov√°n : " + _tmp_vylosovany_soutezici_jmeno +". Chcete jej p≈ôidat ?", MessageDialogStyle.AffirmativeAndNegativeAndSingleAuxiliary,mySettings);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("P¯id·nÌ dalöÌho soutÏûÌcÌho do refly", "Pro refly byl na pozici " + _pocetvolnychstartovist + "/" + VM.BIND_SQL_SOUTEZ_STARTPOINTS + " vylosov·n : " + _tmp_vylosovany_soutezici_jmeno +". Chcete jej p¯idat ?", MessageDialogStyle.AffirmativeAndNegativeAndSingleAuxiliary,mySettings);
             if (result == MessageDialogResult.Negative) { goto znovalosovat; }
             if (result == MessageDialogResult.Affirmative)
             {
@@ -1015,8 +1016,8 @@ znovalosovat:
                 VM.SQL_SAVESOUTEZDATA("update score set userid=" + _tmp_vylosovany_soutezici_id + ", entered='False' where rnd=" + VM.BIND_SELECTED_ROUND + " and grp=" + _novareflyskupina + " and stp=" + tmp_first_empty_stp + "");
                 VM.SQL_SAVESOUTEZDATA("update matrix set user=" + _tmp_vylosovany_soutezici_id + " where rnd=" + VM.BIND_SELECTED_ROUND + " and grp=" + _novareflyskupina + " and stp=" + tmp_first_empty_stp + "");
                 _pocetvolnychstartovist = int.Parse(VM.SQL_READSOUTEZDATA("select count(userid) from refly where rnd_to = " + VM.BIND_SELECTED_ROUND + " and grp_to=" + _novareflyskupina, ""));
-                MessageDialogResult resultxx = await currentWindow.ShowMessageAsync("P≈ôi≈ôazen√≠ refly", "Soutƒõ≈æ√≠c√≠ byl za≈ôazen k opravn√©mu letu", MessageDialogStyle.Affirmative);
-                MessageDialogResult result2 = await currentWindow.ShowMessageAsync("P≈ôid√°n√≠ dal≈°√≠ho soutƒõ≈æ√≠c√≠ho do refly", "Obsazenost refly je : "+ _pocetvolnychstartovist + "/" + VM.BIND_SQL_SOUTEZ_STARTPOINTS + " Chcete p≈ôidat dal≈°√≠ho?", MessageDialogStyle.AffirmativeAndNegative);
+                MessageDialogResult resultxx = await currentWindow.ShowMessageAsync("P¯i¯azenÌ refly", "SoutÏûÌcÌ byl za¯azen k opravnÈmu letu", MessageDialogStyle.Affirmative);
+                MessageDialogResult result2 = await currentWindow.ShowMessageAsync("P¯id·nÌ dalöÌho soutÏûÌcÌho do refly", "Obsazenost refly je : "+ _pocetvolnychstartovist + "/" + VM.BIND_SQL_SOUTEZ_STARTPOINTS + " Chcete p¯idat dalöÌho?", MessageDialogStyle.AffirmativeAndNegative);
                 if (result2 == MessageDialogResult.Affirmative) { goto znovalosovat; }
             }
 

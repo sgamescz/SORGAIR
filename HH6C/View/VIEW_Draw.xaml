@@ -217,7 +217,7 @@
                                             Margin="0,0,0,5"
                                             Background="{DynamicResource MahApps.Brushes.Gray8}"
                                             Header="{Binding Title}">
-                                            <ItemsControl ItemsSource="{Binding items2}">
+                                            <ItemsControl ItemsSource="{Binding items2}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
                                                         <UniformGrid Rows="1" />
@@ -232,7 +232,7 @@
 
 
                                                             <Button x:Name="matrix_user"
-                                                                    Width="auto"
+                                                                    MinWidth="80"
                                                                     Style="{StaticResource typss}"
                                                                     Height="40"
                                                                 Margin="5,0,5,10"
@@ -240,7 +240,7 @@
                                                                     Foreground="{DynamicResource MahApps.Brushes.Badged.Foreground }"
                                                                 Click="matrix_user_Click"
 
-                                                                    
+
                                                                 Tag="{Binding startpoint_data}">
                                                                 <TextBlock Text="{Binding name}" TextWrapping="Wrap" TextAlignment="Center"/>
                                                             </Button>

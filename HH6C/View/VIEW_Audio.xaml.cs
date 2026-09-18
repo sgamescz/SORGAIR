@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,10 +7,11 @@ using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro HledaniView.xaml
+    /// InterakËnÌ logika pro HledaniView.xaml
     /// </summary>
     public partial class Audio : UserControl
     {
@@ -47,7 +48,7 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
             var controller = await currentWindow.ShowProgressAsync(SORGAIR.Properties.Lang.Lang.home_load_caption, SORGAIR.Properties.Lang.Lang.home_load_caption);
             controller.SetProgress(0.2);
             controller.SetMessage(string.Format(SORGAIR.Properties.Lang.Lang.home_load_sounds));
@@ -57,7 +58,7 @@ namespace WpfApp6.View
 
             if (soundfile_finalround_prep.SelectedIndex >= 0) {
 
-                Console.WriteLine("LOADZVUKU_FINAL_PREP");
+                DebugLogger.Log(DebugCategory.GENERAL, "LOADZVUKU_FINAL_PREP");
                 VM.FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_MAIN(VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDFINALSOUND_INDEX].Id);
                 VM.BIND_AUDIO_FINAL_INFO = VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDFINALSOUND_INDEX].SoundName;
             }
@@ -67,7 +68,7 @@ namespace WpfApp6.View
 
             if (soundfile_finalround.SelectedIndex >= 0)
             {
-                Console.WriteLine("LOADFINALZVUKU");
+                DebugLogger.Log(DebugCategory.GENERAL, "LOADFINALZVUKU");
                 VM.FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_PREP(VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDPREPFINALSOUND_INDEX].Id);
                 VM.BIND_AUDIO_FINAL_PREP_INFO = VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDPREPFINALSOUND_INDEX].SoundName;
             }
@@ -77,7 +78,7 @@ namespace WpfApp6.View
 
             if (soundfile_basicround.SelectedIndex >= 0)
             {
-                Console.WriteLine("LOADZVUKU");
+                DebugLogger.Log(DebugCategory.GENERAL, "LOADZVUKU");
                 VM.FUNCTION_SOUND_LOADSELECTEDSOUND_MAIN(VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDBASESOUND_INDEX].Id);
                 VM.BIND_AUDIO_INFO = VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDBASESOUND_INDEX].SoundName;
             }
@@ -87,7 +88,7 @@ namespace WpfApp6.View
 
             if (soundfile_basicround_prep.SelectedIndex >= 0)
             {
-                Console.WriteLine("LOADZVUKU_PREP");
+                DebugLogger.Log(DebugCategory.GENERAL, "LOADZVUKU_PREP");
                 VM.FUNCTION_SOUND_LOADSELECTEDSOUND_PREP(VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDPREPSOUND_INDEX].Id);
                 VM.BIND_AUDIO_PREP_INFO = VM.BINDING_SoundList[VM.BIND_AUDIO_SELECTEDPREPSOUND_INDEX].SoundName;
             }

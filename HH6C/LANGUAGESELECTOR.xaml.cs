@@ -1,4 +1,4 @@
-Ôªø
+
 using System.Windows;
 using System;
 using System.Threading;
@@ -16,10 +16,11 @@ using System.Threading.Tasks;
 using SORGAIR.Properties.Lang;
 using System.Globalization;
 
+using WpfApp6.Helper;
 namespace SORGAIR
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro languageselector.xaml
+    /// InterakËnÌ logika pro languageselector.xaml
     /// </summary>
     public partial class languageselector : MetroWindow
     {
@@ -68,15 +69,15 @@ namespace SORGAIR
             {
                 VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "pozadi");
                 VM.typpozadi = VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "");
-                Console.WriteLine(VM.typpozadi);
-                Console.WriteLine("xx");
+                DebugLogger.Log(DebugCategory.GENERAL, VM.typpozadi);
+                DebugLogger.Log(DebugCategory.GENERAL, "xx");
 
                 VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='popredi' ", "popredi");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Chyba p≈ôi ƒçten√≠ z datab√°ze: {ex.Message}");
-                MessageBox.Show($"Nepoda≈ôilo se naƒç√≠st nastaven√≠ z datab√°ze:\n{ex.Message}", 
+                DebugLogger.Log(DebugCategory.GENERAL, $"Chyba p¯i ËtenÌ z datab·ze: {ex.Message}");
+                MessageBox.Show($"Nepoda¯ilo se naËÌst nastavenÌ z datab·ze:\n{ex.Message}", 
                     "Chyba", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
@@ -145,7 +146,7 @@ namespace SORGAIR
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            MODEL_ViewModel existingViewModel = this.DataContext as MODEL_ViewModel;  // P≈ôedpokl√°d√°, ≈æe DataContext hlavn√≠ho okna je MODEL_ViewModel
+            MODEL_ViewModel existingViewModel = this.DataContext as MODEL_ViewModel;  // P¯edpokl·d·, ûe DataContext hlavnÌho okna je MODEL_ViewModel
             exres newExresWindow = new exres(existingViewModel);
             newExresWindow.Show();
         }

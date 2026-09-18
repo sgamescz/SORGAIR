@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,10 +28,11 @@ using System.Net;
 using Microsoft.Win32;
 
 
+using WpfApp6.Helper;
 namespace WpfApp6
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro MainWindow.xaml
+    /// InterakËnÌ logika pro MainWindow.xaml
     /// </summary>
     /// 
    
@@ -69,14 +70,14 @@ namespace WpfApp6
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
 
-            Console.WriteLine(System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString().PadLeft(2, '0'));
+            DebugLogger.Log(DebugCategory.GENERAL, System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString().PadLeft(2, '0'));
 
             VM.BIND_VERZE_SORGU = major + "." + minor + "." + build + "." + revision;
-            Console.WriteLine(System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString());
             VM.FUNCTION_LOAD_CONTESTS_FILES();
 
             
@@ -102,7 +103,7 @@ namespace WpfApp6
 
         public static bool CheckForInternetConnection(int timeoutMs = 10000, string url = null)
         {
-            Console.WriteLine("checking internet connection");
+            DebugLogger.Log(DebugCategory.GENERAL, "checking internet connection");
             try
             {
 
@@ -112,13 +113,14 @@ namespace WpfApp6
                 var request = (HttpWebRequest)WebRequest.Create(url);
                 request.KeepAlive = false;
                 request.Timeout = timeoutMs;
-                Console.WriteLine("OK");
+                DebugLogger.Log(DebugCategory.GENERAL, "OK");
                 using (var response = (HttpWebResponse)request.GetResponse())
                     return true;
+using WpfApp6.Helper;
             }
             catch
             {
-                Console.WriteLine("not ok");
+                DebugLogger.Log(DebugCategory.GENERAL, "not ok");
                 return false;
             }
         }
@@ -135,8 +137,8 @@ namespace WpfApp6
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine();
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "");
             string remoteUrl = "http://sorgair.com/api/version.php";
             HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
             HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
@@ -151,7 +153,7 @@ namespace WpfApp6
             {
 
                 var currentWindow = this;
-                var results = await currentWindow.ShowMessageAsync("Je nov√° verze", "K dispozici je nov√° verze. Chce≈° si p≈ôeƒç√≠st co je nov√©ho a st√°hnout ji ?", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
+                var results = await currentWindow.ShowMessageAsync("Je nov· verze", "K dispozici je nov· verze. Chceö si p¯eËÌst co je novÈho a st·hnout ji ?", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
                 if (results == null)
                     return;
                 if (results == MessageDialogResult.Affirmative)
@@ -179,7 +181,7 @@ namespace WpfApp6
             WebResponse response = httpRequest.GetResponse();
             StreamReader reader = new StreamReader(response.GetResponseStream());
             string result = reader.ReadToEnd();
-            Console.WriteLine(result);
+            DebugLogger.Log(DebugCategory.GENERAL, result);
 
 
             this.Invoke(() => VM.BIND_VERZE_SORGU_LAST = result);
@@ -188,8 +190,8 @@ namespace WpfApp6
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine();
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "");
 
           
 
@@ -208,15 +210,15 @@ namespace WpfApp6
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
 
             string tmp_verze = major + minor + build + revision;
 
 
             string remoteUrl = "http://sorgair.com/api/news.php?version=" + tmp_verze + "&type=actual_and_older";
-            Console.WriteLine(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
             HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
             HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
             HttpWebRequest.DefaultCachePolicy = policy;
@@ -225,7 +227,7 @@ namespace WpfApp6
             WebResponse response = httpRequest.GetResponse();
             StreamReader reader = new StreamReader(response.GetResponseStream());
             string result = reader.ReadToEnd();
-            Console.WriteLine(result);
+            DebugLogger.Log(DebugCategory.GENERAL, result);
 
 
             this.Invoke(() => VM.BIND_NEWS_COUNT_ACTUAL = result);
@@ -245,13 +247,13 @@ namespace WpfApp6
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
 
             string tmp_verze = major + minor + build + revision;
             string remoteUrl = "http://sorgair.com/api/news.php?version=" + tmp_verze + "&type=newest_than_actual";
-            Console.WriteLine(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
             HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
             HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
             HttpWebRequest.DefaultCachePolicy = policy;
@@ -260,7 +262,7 @@ namespace WpfApp6
             WebResponse response = httpRequest.GetResponse();
             StreamReader reader = new StreamReader(response.GetResponseStream());
             string result = reader.ReadToEnd();
-            Console.WriteLine(result);
+            DebugLogger.Log(DebugCategory.GENERAL, result);
 
 
             this.Invoke(() => VM.BIND_NEWS_COUNT_NEXT = result);
@@ -290,7 +292,7 @@ namespace WpfApp6
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error during application closing: {ex.Message}");
+                DebugLogger.Log(DebugCategory.GENERAL, $"Error during application closing: {ex.Message}");
             }
 
         }
@@ -321,7 +323,8 @@ namespace WpfApp6
                 if (Key.GetValue(System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe") == null)
                     Key.SetValue(System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe", RegVal, RegistryValueKind.DWord);
 
-            Console.WriteLine("aaa");
+using WpfApp6.Helper;
+            DebugLogger.Log(DebugCategory.GENERAL, "aaa");
 
             double screenHeight = System.Windows.SystemParameters.PrimaryScreenHeight;
             if (screenHeight < 930)
@@ -367,7 +370,7 @@ namespace WpfApp6
                 main_master_grid.Height = this.ActualHeight;
 
             }
-            Console.WriteLine("aaa");
+            DebugLogger.Log(DebugCategory.GENERAL, "aaa");
         }
 
 

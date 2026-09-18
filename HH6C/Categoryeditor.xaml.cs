@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,10 +15,11 @@ using System.Globalization;
 
 
 
+using WpfApp6.Helper;
 namespace SORGAIR
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro languageselector.xaml
+    /// InterakËnÌ logika pro languageselector.xaml
     /// </summary>
     public partial class categoryeditor : MetroWindow
     {
@@ -44,7 +45,7 @@ namespace SORGAIR
             VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='popredi' ", "popredi");
 
             await VM.SQL_OPENCONNECTION("RULES");
-            Console.WriteLine(VM.SQL_READSORGDATA("select category from rules;", ""));
+            DebugLogger.Log(DebugCategory.GENERAL, VM.SQL_READSORGDATA("select category from rules;", ""));
             VM.FUNCTION_LOAD_CATEGORIES();
             VM.FUNCTION_LOAD_CALENDAR_COUNTRY_SOURCES();
 
@@ -81,7 +82,7 @@ namespace SORGAIR
         {
             if (categorylist.SelectedIndex >= 0)
             {
-                Console.WriteLine(VM.BIND_MENU_ENABLED_nastavenisouteze);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_MENU_ENABLED_nastavenisouteze.ToString());
                 VM.FUNCTION_LOAD_CATEGORY_RULES(VM.MODEL_CONTESTS_CATEGORIES[categorylist.SelectedIndex].CATEGORY);
                 VM.FUNCTION_LOAD_CATEGORY_LANDING(VM.MODEL_CONTESTS_CATEGORIES[categorylist.SelectedIndex].ID);
                 VM.FUNCTION_LOAD_CATEGORY_SOUNDLISTS(VM.MODEL_CONTESTS_CATEGORIES[categorylist.SelectedIndex].ID);
@@ -96,7 +97,7 @@ namespace SORGAIR
         {
 
             var currentWindow = this;
-            var _textvalue = await currentWindow.ShowInputAsync("N√°zev kategorie", "Zadej n√°zev kategorie", new MetroDialogSettings() { DefaultText = "Nov√° kategorie" });
+            var _textvalue = await currentWindow.ShowInputAsync("N·zev kategorie", "Zadej n·zev kategorie", new MetroDialogSettings() { DefaultText = "Nov· kategorie" });
 
             if (_textvalue == null)
                 return;
@@ -156,10 +157,10 @@ namespace SORGAIR
 
             var currentWindow = this;
 
-            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ƒç√≠slo, na kter√© pozici nov√Ω z√°znam bude", new MetroDialogSettings() { DefaultText = "0" });
-            var _value = await currentWindow.ShowInputAsync("Body", "Zadej body (ƒç√≠slo)", new MetroDialogSettings() { DefaultText = "100" });
-            var _textvalue = await currentWindow.ShowInputAsync("Textov√° hodnota", "Zadej slovn√≠ popis bod≈Ø. Nap≈ô '100 bod≈Ø'", new MetroDialogSettings() { DefaultText = "100 bod≈Ø" });
-            var _lenght = await currentWindow.ShowInputAsync("D√©lkov√° hodnota", "Zadej d√©lkovou hodnotu. Nap≈ô 'M√©nƒõ ne≈æ 1 metr' nebo '< 1 m'", new MetroDialogSettings() { DefaultText = "< 1 m" });
+            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ËÌslo, na kterÈ pozici nov˝ z·znam bude", new MetroDialogSettings() { DefaultText = "0" });
+            var _value = await currentWindow.ShowInputAsync("Body", "Zadej body (ËÌslo)", new MetroDialogSettings() { DefaultText = "100" });
+            var _textvalue = await currentWindow.ShowInputAsync("Textov· hodnota", "Zadej slovnÌ popis bod˘. Nap¯ '100 bod˘'", new MetroDialogSettings() { DefaultText = "100 bod˘" });
+            var _lenght = await currentWindow.ShowInputAsync("DÈlkov· hodnota", "Zadej dÈlkovou hodnotu. Nap¯ 'MÈnÏ neû 1 metr' nebo '< 1 m'", new MetroDialogSettings() { DefaultText = "< 1 m" });
 
             if (_id == null | _value == null | _textvalue == null | _lenght == null)
                 return;
@@ -321,7 +322,7 @@ namespace SORGAIR
 
         private void landinglist_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            Console.WriteLine(landinglist.SelectedIndex);
+            DebugLogger.Log(DebugCategory.GENERAL, landinglist.SelectedIndex.ToString());
         }
 
         private void savelanding_Click(object sender, RoutedEventArgs e)
@@ -335,9 +336,9 @@ namespace SORGAIR
 
             var currentWindow = this;
 
-            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ƒç√≠slo, na kter√© pozici nov√Ω z√°znam bude", new MetroDialogSettings() { DefaultText = "0" });
-            var _value = await currentWindow.ShowInputAsync("V√Ω≈°e penalizace", "Zadej body (ƒç√≠slo) odpov√≠daj√≠c√≠ penalizaci (nap≈ô -50)", new MetroDialogSettings() { DefaultText = "-100" });
-            var _textvalue = await currentWindow.ShowInputAsync("Textov√° hodnota", "Popis za co penalizace je. Nap≈ô. 'P≈ôevr√°cen√≠ modelu'", new MetroDialogSettings() { DefaultText = "P≈ôevr√°cen√≠ modelu" });
+            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ËÌslo, na kterÈ pozici nov˝ z·znam bude", new MetroDialogSettings() { DefaultText = "0" });
+            var _value = await currentWindow.ShowInputAsync("V˝öe penalizace", "Zadej body (ËÌslo) odpovÌdajÌcÌ penalizaci (nap¯ -50)", new MetroDialogSettings() { DefaultText = "-100" });
+            var _textvalue = await currentWindow.ShowInputAsync("Textov· hodnota", "Popis za co penalizace je. Nap¯. 'P¯evr·cenÌ modelu'", new MetroDialogSettings() { DefaultText = "P¯evr·cenÌ modelu" });
 
             if (_id == null | _value == null | _textvalue == null)
                 return;
@@ -376,9 +377,9 @@ namespace SORGAIR
         {
             var currentWindow = this;
 
-            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ƒç√≠slo, na kter√© pozici nov√Ω z√°znam bude", new MetroDialogSettings() { DefaultText = "0" });
-            var _value = await currentWindow.ShowInputAsync("V√Ω≈°e penalizace", "Zadej body (ƒç√≠slo) odpov√≠daj√≠c√≠ penalizaci (nap≈ô -50)", new MetroDialogSettings() { DefaultText = "-100" });
-            var _textvalue = await currentWindow.ShowInputAsync("Textov√° hodnota", "Popis za co penalizace je. Nap≈ô. 'P≈ôevr√°cen√≠ modelu'", new MetroDialogSettings() { DefaultText = "P≈ôevr√°cen√≠ modelu" });
+            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej ËÌslo, na kterÈ pozici nov˝ z·znam bude", new MetroDialogSettings() { DefaultText = "0" });
+            var _value = await currentWindow.ShowInputAsync("V˝öe penalizace", "Zadej body (ËÌslo) odpovÌdajÌcÌ penalizaci (nap¯ -50)", new MetroDialogSettings() { DefaultText = "-100" });
+            var _textvalue = await currentWindow.ShowInputAsync("Textov· hodnota", "Popis za co penalizace je. Nap¯. 'P¯evr·cenÌ modelu'", new MetroDialogSettings() { DefaultText = "P¯evr·cenÌ modelu" });
 
             if (_id == null | _value == null | _textvalue == null)
                 return;
@@ -426,9 +427,9 @@ namespace SORGAIR
             var currentWindow = this;
 
             
-            var _value = await currentWindow.ShowInputAsync("Vte≈ôina", "Zadej vte≈ôinu, ve kter√© se zvuk spust√≠", new MetroDialogSettings() { DefaultText = "60" });
-            var _textvalue = await currentWindow.ShowInputAsync("N√°zev souboru", "Zadej n√°zev mp3 souboru bez koncovky (nap≈ô 5cz)", new MetroDialogSettings() { DefaultText = "5cz" });
-            var _lenght = await currentWindow.ShowInputAsync("Slovn√≠ popis", "Zadej slovn√≠ popis zvuku", new MetroDialogSettings() { DefaultText = "---" });
+            var _value = await currentWindow.ShowInputAsync("Vte¯ina", "Zadej vte¯inu, ve kterÈ se zvuk spustÌ", new MetroDialogSettings() { DefaultText = "60" });
+            var _textvalue = await currentWindow.ShowInputAsync("N·zev souboru", "Zadej n·zev mp3 souboru bez koncovky (nap¯ 5cz)", new MetroDialogSettings() { DefaultText = "5cz" });
+            var _lenght = await currentWindow.ShowInputAsync("SlovnÌ popis", "Zadej slovnÌ popis zvuku", new MetroDialogSettings() { DefaultText = "---" });
 
             if ( _value == null | _textvalue == null | _lenght == null)
                 return;
@@ -468,7 +469,7 @@ namespace SORGAIR
         private async void addsoundlist_Click(object sender, RoutedEventArgs e)
         {
             var currentWindow = this;
-            var _textvalue = await currentWindow.ShowInputAsync("N√°zev zvuku", "Zadej n√°zev audio stopy", new MetroDialogSettings() { DefaultText = "100 bod≈Ø" });
+            var _textvalue = await currentWindow.ShowInputAsync("N·zev zvuku", "Zadej n·zev audio stopy", new MetroDialogSettings() { DefaultText = "100 bod˘" });
 
             if (_textvalue == null)
                 return;
@@ -487,7 +488,7 @@ namespace SORGAIR
         private async void renamesoundlist_Click(object sender, RoutedEventArgs e)
         {
             var currentWindow = this;
-            var _textvalue = await currentWindow.ShowInputAsync("N√°zev zvuku", "Zadej n√°zev audio stopy", new MetroDialogSettings() { DefaultText = "100 bod≈Ø" });
+            var _textvalue = await currentWindow.ShowInputAsync("N·zev zvuku", "Zadej n·zev audio stopy", new MetroDialogSettings() { DefaultText = "100 bod˘" });
 
             if ( _textvalue == null )
                 return;
@@ -500,12 +501,12 @@ namespace SORGAIR
         private async void  copysoundlist_Click(object sender, RoutedEventArgs e)
         {
             var currentWindow = this;
-            var _textvalue = await currentWindow.ShowInputAsync("N√°zev zvuku", "Zadej n√°zev audio stopy", new MetroDialogSettings() { DefaultText = "Nov√Ω zvuk" });
+            var _textvalue = await currentWindow.ShowInputAsync("N·zev zvuku", "Zadej n·zev audio stopy", new MetroDialogSettings() { DefaultText = "Nov˝ zvuk" });
 
             if (_textvalue == null)
                 return;
 
-            var _category = await currentWindow.ShowInputAsync("Do jin√© kategorie?", "Zadej P≈òESN√ù N√ÅZEV KATEGORIE do kter√© chce≈° zvuk nakop√≠rovat. Pokud chce≈° m√≠t zvuk v t√©to, tak tam nechej m√≠nusku", new MetroDialogSettings() { DefaultText = "-" });
+            var _category = await currentWindow.ShowInputAsync("Do jinÈ kategorie?", "Zadej PÿESN› N¡ZEV KATEGORIE do kterÈ chceö zvuk nakopÌrovat. Pokud chceö mÌt zvuk v tÈto, tak tam nechej mÌnusku", new MetroDialogSettings() { DefaultText = "-" });
 
             if (_category == null)
                 return;
@@ -533,8 +534,8 @@ namespace SORGAIR
 
             var currentWindow = this;
 
-            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej pozici soutƒõ≈æ√≠c√≠ho, ke kter√©mu se tyto budy p≈ôip√≠≈°ou", new MetroDialogSettings() { DefaultText = "0" });
-            var _value = await currentWindow.ShowInputAsync("Body", "Zadej bonusov√© body (ƒç√≠slo)", new MetroDialogSettings() { DefaultText = "100" });
+            var _id = await currentWindow.ShowInputAsync("Pozice", "Zadej pozici soutÏûÌcÌho, ke kterÈmu se tyto budy p¯ipÌöou", new MetroDialogSettings() { DefaultText = "0" });
+            var _value = await currentWindow.ShowInputAsync("Body", "Zadej bonusovÈ body (ËÌslo)", new MetroDialogSettings() { DefaultText = "100" });
 
             if (_id == null | _value == null)
                 return;

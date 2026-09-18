@@ -1,20 +1,28 @@
-Ôªøusing System;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
 using WpfApp6.Model;
+using System.Runtime.InteropServices;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
+using WpfApp6.Helper;
 using System.IO;
-using System.Threading.Tasks;
-using System.Runtime.InteropServices;
 
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro SecondView.xaml
+    /// InterakËnÌ logika pro SecondView.xaml
     /// </summary>
     public partial class Soutezici : UserControl
     {
@@ -133,7 +141,7 @@ namespace WpfApp6.View
             
             if (Int32.Parse(L_flag) >= 0 )
             {
-                Console.WriteLine(L_flag);
+                DebugLogger.Log(DebugCategory.GENERAL, L_flag);
                 VM.VYBRANYSTAT = Int32.Parse(L_flag);
                 string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 var directory = System.IO.Path.GetDirectoryName(path);
@@ -166,25 +174,25 @@ namespace WpfApp6.View
             Console.Write("UZ_JE_ROZLOSOVANO" + VM.UZ_JE_ROZLOSOVANO);
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (VM.UZ_JE_ROZLOSOVANO is true)
             {
-                MessageDialogResult result = await currentWindow.ShowMessageAsync("Smaz√°n√≠ soutƒõ≈æ√≠c√≠ho", "Nelze mazat soutƒõ≈æ√≠c√≠ pot√©, co je rozlsov√°no. Soutƒõ≈æ√≠c√≠ho m≈Ø≈æete pouze p≈ôejmenovat", MessageDialogStyle.Affirmative);
+                MessageDialogResult result = await currentWindow.ShowMessageAsync("Smaz·nÌ soutÏûÌcÌho", "Nelze mazat soutÏûÌcÌ potÈ, co je rozlsov·no. SoutÏûÌcÌho m˘ûete pouze p¯ejmenovat", MessageDialogStyle.Affirmative);
             }
             else 
             { 
 
                 if (competitorlist.SelectedIndex >= 0)
                 {
-                    MessageDialogResult result = await currentWindow.ShowMessageAsync("Smaz√°n√≠ soutƒõ≈æ√≠c√≠ho", "Opravdu smazat soutƒõ≈æ√≠c√≠ho s ID: " + VM.Players[competitorlist.SelectedIndex].ID + " : " + VM.Players[competitorlist.SelectedIndex].FIRSTNAME + " " + VM.Players[competitorlist.SelectedIndex].LASTNAME + "?", MessageDialogStyle.AffirmativeAndNegative);
+                    MessageDialogResult result = await currentWindow.ShowMessageAsync("Smaz·nÌ soutÏûÌcÌho", "Opravdu smazat soutÏûÌcÌho s ID: " + VM.Players[competitorlist.SelectedIndex].ID + " : " + VM.Players[competitorlist.SelectedIndex].FIRSTNAME + " " + VM.Players[competitorlist.SelectedIndex].LASTNAME + "?", MessageDialogStyle.AffirmativeAndNegative);
                     if (result == MessageDialogResult.Negative)
                     {
-                        Console.WriteLine("No");
+                        DebugLogger.Log(DebugCategory.GENERAL, "No");
                     }
                     else
                     {
-                        Console.WriteLine("yes");
+                        DebugLogger.Log(DebugCategory.GENERAL, "yes");
                         VM.FUNCTION_USERS_DELETE_COMPETITOR(VM.Players[competitorlist.SelectedIndex].ID);
                         competitorlist.SelectedIndex = competitorlist.Items.Count - 1;
                         competitorlist.ScrollIntoView(competitorlist.Items[competitorlist.SelectedIndex]);
@@ -193,7 +201,7 @@ namespace WpfApp6.View
                 }
                 else
                 {
-                    await currentWindow.ShowMessageAsync("Nikdo nen√≠ vybr√°n", "Vyber pros√≠m, koho chce≈° smazat");
+                    await currentWindow.ShowMessageAsync("Nikdo nenÌ vybr·n", "Vyber prosÌm, koho chceö smazat");
                 }
             }
 
@@ -246,8 +254,8 @@ namespace WpfApp6.View
             if (l_firstname.Text == "" || L_lastname.Text == "" || l_agecat.SelectedIndex == -1 || l_club.Text == "" || l_country.SelectedIndex == -1 || _failictmp == "" || l_freq.SelectedIndex == -1 || l_naclic.Text == "")
             {
                 results = false;
-                var currentWindow = this.TryFindParent<MetroWindow>();
-                currentWindow.ShowMessageAsync("Nelze ulo≈æit", "Nejsou vyplnƒõn√© v≈°echny √∫daje soutƒõ≈æ√≠c√≠ho. Nelze ulo≈æit");
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                currentWindow.ShowMessageAsync("Nelze uloûit", "Nejsou vyplnÏnÈ vöechny ˙daje soutÏûÌcÌho. Nelze uloûit");
 
             }
             else
@@ -258,14 +266,14 @@ namespace WpfApp6.View
                     l_chanel2.Value = 0;
                 }
 
-                Console.WriteLine("l_freq.SelectedIndex" + l_freq.SelectedIndex);
-                Console.WriteLine("l_chanel1.Value" + l_chanel1.Value);
-                Console.WriteLine("l_chanel2.Value" + l_chanel2.Value);
+                DebugLogger.Log(DebugCategory.GENERAL, "l_freq.SelectedIndex" + l_freq.SelectedIndex);
+                DebugLogger.Log(DebugCategory.GENERAL, "l_chanel1.Value" + l_chanel1.Value);
+                DebugLogger.Log(DebugCategory.GENERAL, "l_chanel2.Value" + l_chanel2.Value);
                 if (l_freq.SelectedIndex != 0 && (l_chanel1.Value is null || l_chanel2.Value is null))
                 {
                     results = false;
-                    var currentWindow = this.TryFindParent<MetroWindow>();
-                    currentWindow.ShowMessageAsync("Nelze ulo≈æit", "Nejsou vyplnƒõn√© kan√°ly u  zvolen√© frekvence");
+                    var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                    currentWindow.ShowMessageAsync("Nelze uloûit", "Nejsou vyplnÏnÈ kan·ly u  zvolenÈ frekvence");
                 }
                 else
                 {
@@ -303,8 +311,8 @@ namespace WpfApp6.View
             if (l_firstname_edit.Text == "" || L_lastname_edit.Text == "" || l_agecat_edit.SelectedIndex == -1 || l_customagecat_edit.SelectedIndex == -1 || l_club_edit.Text == "" || l_country_edit.SelectedIndex == -1 || _failictmp == "" || l_freq_edit.SelectedIndex == -1 || l_naclic_edit.Text == "")
             {
                 results = false;
-                var currentWindow = this.TryFindParent<MetroWindow>();
-                currentWindow.ShowMessageAsync("Nelze ulo≈æit", "Nejsou vyplnƒõn√© v≈°echny √∫daje soutƒõ≈æ√≠c√≠ho. Nelze ulo≈æit");
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                currentWindow.ShowMessageAsync("Nelze uloûit", "Nejsou vyplnÏnÈ vöechny ˙daje soutÏûÌcÌho. Nelze uloûit");
 
             }
             else
@@ -322,8 +330,8 @@ namespace WpfApp6.View
                     if (l_chanel1_edit.Value is null || l_chanel2_edit.Value is null)
                     {
                         results = false;
-                        var currentWindow = this.TryFindParent<MetroWindow>();
-                        currentWindow.ShowMessageAsync("Nelze ulo≈æit", "EDIT Nejsou vyplnƒõn√© kan√°ly u  zvolen√© frekvence");
+                        var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                        currentWindow.ShowMessageAsync("Nelze uloûit", "EDIT Nejsou vyplnÏnÈ kan·ly u  zvolenÈ frekvence");
 
                     }
                 }
@@ -425,7 +433,7 @@ namespace WpfApp6.View
 
             if (Int32.Parse(L_flag) >= 0)
             {
-                Console.WriteLine(L_flag);
+                DebugLogger.Log(DebugCategory.GENERAL, L_flag);
                 string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 var directory = System.IO.Path.GetDirectoryName(path);
 
@@ -451,8 +459,8 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutƒõ≈æ√≠c√≠ch k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutÏûÌcÌch k tisku");
             await Task.Delay(300);
             controller.SetProgress(0);
 
@@ -460,7 +468,7 @@ namespace WpfApp6.View
             string html_main;
             string html_body;
             string html_body_withrightdata;
-            Console.WriteLine("VM.Players.Count" + VM.Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "VM.Players.Count" + VM.Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -478,7 +486,7 @@ namespace WpfApp6.View
             {
 
                 controller.SetProgress(double.Parse(decimal.Divide(i, VM.Players.Count()).ToString()));
-                Console.WriteLine(decimal.Divide(i, VM.Players.Count()));
+                DebugLogger.Log(DebugCategory.GENERAL, decimal.Divide(i, VM.Players.Count()).ToString());
                 await Task.Delay(100);
                 string tabulkaletu = "";
 
@@ -540,7 +548,7 @@ namespace WpfApp6.View
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(directory + "/flags/" + VM.Players[i].COUNTRY + ".png");
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation);
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
 
                 html_body_withrightdata = html_body_withrightdata.Replace("@MATRIX", tabulkaletu);
@@ -551,7 +559,7 @@ namespace WpfApp6.View
                 if (tmp_pocetnastranku == pocetnastranku)
                 {
                     tmp_pocetnastranku = 0;
-                    html_body_complete = html_body_complete + "<div class='pagebreak'>---- ‚úÇ ---- ‚úÇ ---- cut here ---- ‚úÇ ---- ‚úÇ ----</div>";
+                    html_body_complete = html_body_complete + "<div class='pagebreak'>---- ? ---- ? ---- cut here ---- ? ---- ? ----</div>";
                 }
 
             }
@@ -593,8 +601,8 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutƒõ≈æ√≠c√≠ch k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutÏûÌcÌch k tisku");
             await Task.Delay(300);
             controller.SetProgress(0);
 
@@ -602,7 +610,7 @@ namespace WpfApp6.View
             string html_main;
             string html_body;
             string html_body_withrightdata;
-            Console.WriteLine("VM.Players.Count" + VM.Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "VM.Players.Count" + VM.Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -622,7 +630,7 @@ namespace WpfApp6.View
                 {
 
                     controller.SetProgress(double.Parse(decimal.Divide(i, VM.Players.Count()).ToString()));
-                    Console.WriteLine(decimal.Divide(i, VM.Players.Count()));
+                    DebugLogger.Log(DebugCategory.GENERAL, decimal.Divide(i, VM.Players.Count()).ToString());
                     await Task.Delay(100);
                     string tabulkaletu = "";
 
@@ -653,7 +661,7 @@ namespace WpfApp6.View
 
                         byte[] imageArray = System.IO.File.ReadAllBytes(directory + "/flags/" + VM.Players[i].COUNTRY + ".png");
                         string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                        //Console.WriteLine(base64ImageRepresentation);
+                        //DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation);
                         html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
 
                         html_body_withrightdata = html_body_withrightdata.Replace("@MATRIX", tabulkaletu);
@@ -664,7 +672,7 @@ namespace WpfApp6.View
                         if (tmp_pocetnastranku == pocetnastranku)
                         {
                             tmp_pocetnastranku = 0;
-                            html_body_complete = html_body_complete + "<div class='pagebreak'>---- ‚úÇ ---- ‚úÇ ---- cut here ---- ‚úÇ ---- ‚úÇ ----</div>";
+                            html_body_complete = html_body_complete + "<div class='pagebreak'>---- ? ---- ? ---- cut here ---- ? ---- ? ----</div>";
                         }
 
 
@@ -685,7 +693,7 @@ namespace WpfApp6.View
                 {
 
                     controller.SetProgress(double.Parse(decimal.Divide(i, VM.Players.Count()).ToString()));
-                    Console.WriteLine(decimal.Divide(i, VM.Players.Count()));
+                    DebugLogger.Log(DebugCategory.GENERAL, decimal.Divide(i, VM.Players.Count()).ToString());
                     await Task.Delay(100);
                     string tabulkaletu = "";
 
@@ -716,7 +724,7 @@ namespace WpfApp6.View
 
                         byte[] imageArray = System.IO.File.ReadAllBytes(directory + "/flags/" + VM.Players[x].COUNTRY + ".png");
                         string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                        Console.WriteLine(base64ImageRepresentation);
+                        DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation);
                         html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
 
                         html_body_withrightdata = html_body_withrightdata.Replace("@MATRIX", tabulkaletu);
@@ -727,7 +735,7 @@ namespace WpfApp6.View
                         if (tmp_pocetnastranku == pocetnastranku)
                         {
                             tmp_pocetnastranku = 0;
-                            html_body_complete = html_body_complete + "<div class='pagebreak'>---- ‚úÇ ---- ‚úÇ ---- cut here ---- ‚úÇ ---- ‚úÇ ----</div>";
+                            html_body_complete = html_body_complete + "<div class='pagebreak'>---- ? ---- ? ---- cut here ---- ? ---- ? ----</div>";
                         }
 
 
@@ -736,7 +744,7 @@ namespace WpfApp6.View
                  if (cut_levels.IsOn)
                     {
                         tmp_pocetnastranku = 0;
-                        html_body_complete = html_body_complete + "<div class='pagebreak'>---- ‚úÇ ---- ‚úÇ ---- cut here ---- ‚úÇ ---- ‚úÇ ----</div>";
+                        html_body_complete = html_body_complete + "<div class='pagebreak'>---- ? ---- ? ---- cut here ---- ? ---- ? ----</div>";
                     }
 
                 }
@@ -782,12 +790,12 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji seznam soutƒõ≈æ√≠c√≠ch k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji seznam soutÏûÌcÌch k tisku");
             await Task.Delay(300);
             controller.SetProgress(0);
 
-            VM.print_userslist("frame_small_info", "data_userlist", "print_userlist", "Seznam soutƒõ≈æ√≠c√≠ch", "html");
+            VM.print_userslist("frame_small_info", "data_userlist", "print_userlist", "Seznam soutÏûÌcÌch", "html");
 
             await controller.CloseAsync();
             await Task.Delay(300);
@@ -832,14 +840,14 @@ namespace WpfApp6.View
                 is_recording = true;
                 mciSendString("open new Type waveaudio Alias recsound", "", 0, 0);
                 mciSendString("record recsound", "", 0, 0);
-                rec_audio_label.Content = "Zastavit nahr√°v√°n√≠";
+                rec_audio_label.Content = "Zastavit nahr·v·nÌ";
             }
             else
             {
                 is_recording = false;
                 mciSendString("save recsound Audio\\NAMES\\" + VM.SQL_READSOUTEZDATA("SELECT seq+1 FROM SQLITE_SEQUENCE where name='users'", "") + ".wav", "", 0, 0);
                 mciSendString("close recsound ", "", 0, 0);
-                rec_audio_label.Content = "Nahr√°t jm√©no soutƒõ≈æc√≠ho";
+                rec_audio_label.Content = "Nahr·t jmÈno soutÏûcÌho";
                 check_if_exist_name_sound(int.Parse(VM.SQL_READSOUTEZDATA("SELECT seq+1 FROM SQLITE_SEQUENCE where name='users'", "")));
             }
         }
@@ -874,14 +882,14 @@ namespace WpfApp6.View
                 is_recording = true;
                 mciSendString("open new Type waveaudio Alias recsound", "", 0, 0);
                 mciSendString("record recsound", "", 0, 0);
-                rec_audio_label.Content = "Zastavit nahr√°v√°n√≠";
+                rec_audio_label.Content = "Zastavit nahr·v·nÌ";
             }
             else
             {
                 is_recording = false;
                 mciSendString("save recsound Audio\\NAMES\\" + VM.SQL_READSOUTEZDATA("SELECT seq+1 FROM SQLITE_SEQUENCE where name='users'", "") + ".wav", "", 0, 0);
                 mciSendString("close recsound ", "", 0, 0);
-                rec_audio_label.Content = "Nahr√°t jm√©no soutƒõ≈æc√≠ho";
+                rec_audio_label.Content = "Nahr·t jmÈno soutÏûcÌho";
                 check_if_exist_name_sound(int.Parse(VM.SQL_READSOUTEZDATA("SELECT seq+1 FROM SQLITE_SEQUENCE where name='users'", "")));
             }
         }

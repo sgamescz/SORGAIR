@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,10 +16,11 @@ using System.IO;
 using Microsoft.Win32;
 
 
+using WpfApp6.Helper;
 namespace SORGAIR
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro Print.xaml
+    /// InterakËnÌ logika pro Print.xaml
     /// </summary>
     public partial class News_actual : MetroWindow
     {
@@ -46,8 +47,8 @@ namespace SORGAIR
 
             await VM.SQL_OPENCONNECTION("SORG");
             VM.typpozadi = VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "");
-            Console.WriteLine(VM.typpozadi);
-            Console.WriteLine("xx");
+            DebugLogger.Log(DebugCategory.GENERAL, VM.typpozadi);
+            DebugLogger.Log(DebugCategory.GENERAL, "xx");
             VM.SQL_CLOSECONNECTION("SORG");
 
 
@@ -57,12 +58,12 @@ namespace SORGAIR
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
             string tmp_verze = major +  minor + build + revision;
 
-            Console.WriteLine("http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=actual_and_older");
+            DebugLogger.Log(DebugCategory.GENERAL, "http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=actual_and_older");
             test.Navigate("http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=actual_and_older");
 
 

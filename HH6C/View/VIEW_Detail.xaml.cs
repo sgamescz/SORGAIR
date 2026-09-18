@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,7 +21,7 @@ using System.IO;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// InterakÄnÃ­ logika pro FirstView.xaml
+    /// Interakèní logika pro FirstView.xaml
     /// </summary>
     ///  string html_all;
     ///  
@@ -45,8 +45,8 @@ namespace WpfApp6.View
         {
             zvolenypohled = "landing";
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -59,10 +59,10 @@ namespace WpfApp6.View
             await Task.Delay(300);
 
 
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
-            datagrid_statistiky.Columns[5].Header = "Ã¸ PrÅ¯mÄ›r";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
+            datagrid_statistiky.Columns[5].Header = "o Prùmìr";
             datagrid_statistiky.Columns[6].Header = "---";
-            datagrid_statistiky.Columns[7].Header = "Î£ Suma";
+            datagrid_statistiky.Columns[7].Header = "? Suma";
             datagrid_statistiky.Columns[8].Header = "---";
             datagrid_statistiky.Columns[9].Header = "Hodnoty";
             datagrid_statistiky.Columns[10].Header = "---";
@@ -89,8 +89,8 @@ namespace WpfApp6.View
         {
             zvolenypohled = "averageheights";
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -103,10 +103,10 @@ namespace WpfApp6.View
 
 
 
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
-            datagrid_statistiky.Columns[5].Header = "Ã¸ PrÅ¯mÄ›r";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
+            datagrid_statistiky.Columns[5].Header = "o Prùmìr";
             datagrid_statistiky.Columns[6].Header = "---";
-            datagrid_statistiky.Columns[7].Header = "Î£ Suma";
+            datagrid_statistiky.Columns[7].Header = "? Suma";
             datagrid_statistiky.Columns[8].Header = "---";
             datagrid_statistiky.Columns[9].Header = "Hodnoty";
             datagrid_statistiky.Columns[10].Header = "---";
@@ -135,8 +135,8 @@ namespace WpfApp6.View
 
         private async void statistics_maxheight_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -153,12 +153,12 @@ namespace WpfApp6.View
             zvolenypohled = "maxheights";
 
 
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
-            datagrid_statistiky.Columns[5].Header = "â†‘ Max vÃ½Å¡ka";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
+            datagrid_statistiky.Columns[5].Header = "^ Max vıška";
             datagrid_statistiky.Columns[6].Header = "---";
-            datagrid_statistiky.Columns[7].Header = "Î£ CelkovÃ¡ vÃ½Å¡ka";
+            datagrid_statistiky.Columns[7].Header = "? Celková vıška";
             datagrid_statistiky.Columns[8].Header = "---";
-            datagrid_statistiky.Columns[9].Header = "Ã¸ PrÅ¯mÄ›r";
+            datagrid_statistiky.Columns[9].Header = "o Prùmìr";
             datagrid_statistiky.Columns[10].Header = "---";
             datagrid_statistiky.Columns[11].Header = "Hodnoty";
 
@@ -183,8 +183,8 @@ namespace WpfApp6.View
         private async void statistics_minheight_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -195,12 +195,12 @@ namespace WpfApp6.View
             await Task.Delay(300);
 
             zvolenypohled = "minheights";
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
-            datagrid_statistiky.Columns[5].Header = "MinimÃ¡lnÃ­ vÃ½Å¡ka";
-            datagrid_statistiky.Columns[6].Header = "Î£ CelkovÃ¡ doba";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
+            datagrid_statistiky.Columns[5].Header = "Minimální vıška";
+            datagrid_statistiky.Columns[6].Header = "? Celková doba";
             datagrid_statistiky.Columns[7].Header = "--y-";
-            datagrid_statistiky.Columns[8].Header = "Î£ vÃ½Å¡ky / Î£ bodÅ¯";
-            datagrid_statistiky.Columns[9].Header = "BodÅ¯ za metr";
+            datagrid_statistiky.Columns[8].Header = "? vıšky / ? bodù";
+            datagrid_statistiky.Columns[9].Header = "Bodù za metr";
             datagrid_statistiky.Columns[10].Header = "---";
             datagrid_statistiky.Columns[11].Header = "Hodnoty";
 
@@ -225,8 +225,8 @@ namespace WpfApp6.View
         private async void statistics_timevsheight_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -238,14 +238,14 @@ namespace WpfApp6.View
 
 
             zvolenypohled = "timevsheight";
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
-            datagrid_statistiky.Columns[5].Header = "MinimÃ¡lnÃ­ vÃ½Å¡ka";
-            datagrid_statistiky.Columns[6].Header = "Ã¸ Äas v kole";
-            datagrid_statistiky.Columns[7].Header = "Ã¸ vÃ½Å¡ka v kole";
-            datagrid_statistiky.Columns[8].Header = "Î£ vÃ½Å¡ky / Î£ bodÅ¯";
-            datagrid_statistiky.Columns[9].Header = "na 10 minut\nje tÅ™eba metrÅ¯";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
+            datagrid_statistiky.Columns[5].Header = "Minimální vıška";
+            datagrid_statistiky.Columns[6].Header = "o èas v kole";
+            datagrid_statistiky.Columns[7].Header = "o vıška v kole";
+            datagrid_statistiky.Columns[8].Header = "? vıšky / ? bodù";
+            datagrid_statistiky.Columns[9].Header = "na 10 minut\nje tøeba metrù";
             datagrid_statistiky.Columns[10].Header = "---";
-            datagrid_statistiky.Columns[11].Header = "Ze 100 metrÅ¯";
+            datagrid_statistiky.Columns[11].Header = "Ze 100 metrù";
 
             datagrid_statistiky.Columns[4].Visibility = Visibility.Visible;
             datagrid_statistiky.Columns[5].Visibility = Visibility.Hidden;
@@ -267,8 +267,8 @@ namespace WpfApp6.View
         private async void statistics_enemykiled_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -287,8 +287,8 @@ namespace WpfApp6.View
         private async void statistics_flighttime_Click(object sender, RoutedEventArgs e)
         {
             zvolenypohled = "flighttime";
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -300,11 +300,11 @@ namespace WpfApp6.View
 
 
 
-            datagrid_statistiky.Columns[4].Header = "ZÃ¡znamÅ¯";
+            datagrid_statistiky.Columns[4].Header = "Záznamù";
             datagrid_statistiky.Columns[5].Header = "---";
-            datagrid_statistiky.Columns[6].Header = "Î£ CelkovÃ¡ doba";
+            datagrid_statistiky.Columns[6].Header = "? Celková doba";
             datagrid_statistiky.Columns[7].Header = "---";
-            datagrid_statistiky.Columns[8].Header = "Ã¸ PrÅ¯mÄ›r kola";
+            datagrid_statistiky.Columns[8].Header = "o Prùmìr kola";
             datagrid_statistiky.Columns[9].Header = "---";
             datagrid_statistiky.Columns[10].Header = "---";
             datagrid_statistiky.Columns[11].Header = "Hodnoty";
@@ -331,8 +331,8 @@ namespace WpfApp6.View
 
         private async void print_statistics_btn_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -365,41 +365,41 @@ namespace WpfApp6.View
 
             if (zvolenypohled == "landing")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_landing", "statistics_landing", "PÅ™istÃ¡nÃ­", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_landing", "statistics_landing", "Pøistání", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
             if (zvolenypohled == "flighttime")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_flighttime", "statistics_flighttime", "LetovÃ½ Äas", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_flighttime", "statistics_flighttime", "Letovı èas", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
 
             if (zvolenypohled == "averageheights")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_averageheights", "statistics_averageheights", "PrÅ¯mÄ›rnÃ© vÃ½Å¡ky", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_averageheights", "statistics_averageheights", "Prùmìrné vıšky", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
             if (zvolenypohled == "maxheights")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.vÃ½Å¡ka)", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.vıška)", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
 
             if (zvolenypohled == "minheights")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.vÃ½Å¡ka)", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.vıška)", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
 
             if (zvolenypohled == "timevsheight")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "ÄŒas vs. vÃ½Å¡ka", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "Èas vs. vıška", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
 
             if (zvolenypohled == "killedenemies")
             {
-                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_killedenemies", "statistics_killedenemies", "PoÄet poraÅ¾enÃ½ch soupeÅ™Å¯", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
+                VM.print_statistics("frame_small_info", "data_empty", "print_statistics_killedenemies", "statistics_killedenemies", "Poèet poraenıch soupeøù", "html", headers, visibility, VM.BIND_ROUNDS_IN_STATISTICS);
             }
 
             //VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_averagelandings", VM.BIND_ROUNDS_IN_STATISTICS, true);

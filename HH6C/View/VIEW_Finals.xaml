@@ -118,7 +118,7 @@
             HeaderStringFormat="Zvolene kolo: {0}"
             Style="{StaticResource specialheader}">
             <StackPanel>
-                <ItemsControl Margin="0,0,0,-3" ItemsSource="{Binding MODEL_CONTEST_FINAL_ROUNDS}">
+                <ItemsControl Margin="0,0,0,-3" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding MODEL_CONTEST_FINAL_ROUNDS}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Rows="1" />
@@ -130,6 +130,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border
+                                MinWidth="150"
                                 Margin="2,0,2,2"
                                 BorderBrush="{DynamicResource MahApps.Brushes.Gray9}"
                                 BorderThickness="2">
@@ -256,7 +257,7 @@
                     </ItemsControl.ItemTemplate>
 
                 </ItemsControl>
-                <ItemsControl Margin="0,5,0,-3" ItemsSource="{Binding MODEL_CONTEST_FINAL_GROUPS}">
+                <ItemsControl Margin="0,5,0,-3" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding MODEL_CONTEST_FINAL_GROUPS}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Rows="1" />
@@ -268,6 +269,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border
+                                MinWidth="150"
                                 Height="65"
                                 Margin="2,0,2,2"
                                 BorderBrush="{DynamicResource MahApps.Brushes.Gray9}"
@@ -577,6 +579,7 @@
             <ItemsControl
                 Margin="7,0,13,4"
                 IsTabStop="False"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                 ItemsSource="{Binding Players_Actual_Final_Flying}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -588,9 +591,8 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel>
+                        <StackPanel MinWidth="100">
                             <Button
-                                Width="Auto"
                                 Height="35"
                                 Margin="5,5,5,0"
                                 HorizontalAlignment="Stretch"

@@ -386,6 +386,7 @@
     <Compile Include="exres.xaml.cs">
       <DependentUpon>exres.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Helper\DebugLogger.cs" />
     <Compile Include="LANGUAGESELECTOR.xaml.cs">
       <DependentUpon>LANGUAGESELECTOR.xaml</DependentUpon>
     </Compile>
@@ -591,6 +592,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <None Include="Helper\DEBUG_README.md" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

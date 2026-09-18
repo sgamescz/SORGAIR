@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,10 +18,11 @@ using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// InterakÄnÃ­ logika pro RozvrhView.xaml
+    /// Interakèní logika pro RozvrhView.xaml
     /// </summary>
     public partial class Results_final : UserControl
     {
@@ -49,16 +50,16 @@ namespace WpfApp6.View
         {
             int pocetnesenioru = Convert.ToInt32(VM.SQL_READSOUTEZDATA("select count(U.ID) from users U where agecat > 0", ""));
 
-            Console.WriteLine("pocetnesenioru " + pocetnesenioru);
+            DebugLogger.Log(DebugCategory.GENERAL, "pocetnesenioru " + pocetnesenioru);
             
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (pocetnesenioru >= 3)
             {
 
-                var result = await currentWindow.ShowMessageAsync("VÄ›kovÃ© kategorie", "Je 3 a vÃ­ce soutÄ›Å¾Ã­cÃ­ch v neseniorskÃ© vÄ›kovÃ© kategorii. " +
-                    "MÄ›l bys vyhlÃ¡sit vÃ½sledky zvlÃ¡Å¡tÄ› dle vÄ›kovÃ½ch kategoriÃ­ a nikoliv spoleÄnou pro vÅ¡echny."+
-                    "Tyto vÃ½sledky si zobraz ÄudlÃ­kem v pravo (vÃ½sledky zvolenÃ© vÄ›kovÃ© kategorie)."
+                var result = await currentWindow.ShowMessageAsync("Vìkové kategorie", "Je 3 a více soutìících v neseniorské vìkové kategorii. " +
+                    "Mìl bys vyhlásit vısledky zvláštì dle vìkovıch kategorií a nikoliv spoleènou pro všechny."+
+                    "Tyto vısledky si zobraz èudlíkem v pravo (vısledky zvolené vìkové kategorie)."
                     , MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
             }
@@ -66,7 +67,7 @@ namespace WpfApp6.View
 
 
 
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poÄÃ­tÃ¡m, tÅ™Ã­dÃ­m...");
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poèítám, tøídím...");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -213,8 +214,8 @@ namespace WpfApp6.View
 
         private async void results_final_users_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poÄÃ­tÃ¡m, tÅ™Ã­dÃ­m...");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poèítám, tøídím...");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -428,7 +429,7 @@ namespace WpfApp6.View
             System.Threading.Thread.Sleep(50);
 
 
-            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_resuls", "CelkovÃ© oficiÃ¡lnÃ­ vÃ½sledky", "html",true);
+            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_resuls", "Celkové oficiální vısledky", "html",true);
 
         }
 
@@ -488,7 +489,7 @@ namespace WpfApp6.View
             if (5 <= VM.BIND_SQL_SOUTEZ_ROUNDSFINALE) { visibility[11] = "True"; } else { visibility[11] = "False"; }
 
 
-            VM.print_final_results("frame_small_info", "data_empty", "print_complete_resuls", "VÃ½sledky finÃ¡le", "html", visibility);
+            VM.print_final_results("frame_small_info", "data_empty", "print_complete_resuls", "Vısledky finále", "html", visibility);
 
 
         }
@@ -501,24 +502,24 @@ namespace WpfApp6.View
                 "Visible"
             };
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "VytvÃ¡Å™Ã­m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytváøím velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
 
 
 
-            VM.print_userslist("frame_empty", "data_userlist", "print_userlist", "Seznam soutÄ›Å¾Ã­cÃ­ch", "memory");
+            VM.print_userslist("frame_empty", "data_userlist", "print_userlist", "Seznam soutìících", "memory");
 
 
-            //VM.print_userstatistics("frame_empty", "data_userstatistics", "print_userstatistics", "Statistiky uÅ¾ivatelÅ¯", "memory");
+            //VM.print_userstatistics("frame_empty", "data_userstatistics", "print_userstatistics", "Statistiky uivatelù", "memory");
 
 
-            VM.print_matrix("frame_empty", "data_matrix", "print_basic_resuls", "RozlosovÃ¡nÃ­", "memory");
+            VM.print_matrix("frame_empty", "data_matrix", "print_basic_resuls", "Rozlosování", "memory");
 
 
-            #region ZÃ¡kladnÃ­ vÃ½sledky
+            #region Základní vısledky
 
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
@@ -586,13 +587,13 @@ namespace WpfApp6.View
 
 
 
-            VM.print_basicresults("frame_empty", "data_empty", "print_basic_resuls", "ZÃ¡kladnÃ­ vÃ½sledky", "memory", visibility);
+            VM.print_basicresults("frame_empty", "data_empty", "print_basic_resuls", "Základní vısledky", "memory", visibility);
 
             #endregion
 
 
 
-            #region celkovÃ© vÃ½sledky
+            #region celkové vısledky
 
 
 
@@ -729,28 +730,28 @@ namespace WpfApp6.View
             
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 99);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[0], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[0], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 0);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[1], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[1], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 1);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[2], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[2], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 2);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[3], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[3], "memory", visibility);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 3);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[4], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[4], "memory", visibility);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 4);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÃ© vÃ½sledky - " + VM.agecatitems[5], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkové vısledky - " + VM.agecatitems[5], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
@@ -763,14 +764,14 @@ namespace WpfApp6.View
             ///
 
             string[] headers = {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
-            "Ã¸ PrÅ¯mÄ›r",
+            "Záznamù",
+            "o Prùmìr",
             "---",
-            "Î£ Suma",
+            "? Suma",
             "---",
             "---",
             "---",
@@ -789,7 +790,7 @@ namespace WpfApp6.View
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_averagelandings", VM.BIND_SQL_SOUTEZ_ROUNDS,99);
             //VM.print_statistics("statistics_c_landing", "statistics_landing", "memory", headers, visibility);
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_landing", "PÅ™istÃ¡nÃ­", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_landing", "Pøistání", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
 
             ///////////////////////////////////////////////////////////
             #endregion
@@ -798,15 +799,15 @@ namespace WpfApp6.View
             #region letovy cas
           
             headers = new string[] {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
+            "Záznamù",
             "---",
-            "Î£ CelkovÃ¡ doba",
+            "? Celková doba",
             "---",
-            "Ã¸ PrÅ¯mÄ›r kola",
+            "o Prùmìr kola",
             "---",
             "---",
             "Hodnoty"
@@ -825,7 +826,7 @@ namespace WpfApp6.View
             
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_flighttime", VM.BIND_SQL_SOUTEZ_ROUNDS,99);
             //VM.print_statistics("statistics_c_flighttime", "statistics_flighttime", "memory", headers, visibility);
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_flighttime", "LetovÃ½ Äas", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_flighttime", "Letovı èas", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
 
             #endregion
 
@@ -833,14 +834,14 @@ namespace WpfApp6.View
       
 
             headers = new string[] {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
-            "Ã¸ PrÅ¯mÄ›r",
+            "Záznamù",
+            "o Prùmìr",
             "---",
-            "Î£ Suma",
+            "? Suma",
             "---",
             "---",
             "---",
@@ -862,7 +863,7 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_averageheights", VM.BIND_SQL_SOUTEZ_ROUNDS,99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_averageheights", "PrÅ¯mÄ›rnÃ¡ vÃ½Å¡ka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_averageheights", "Prùmìrná vıška", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
@@ -873,16 +874,16 @@ namespace WpfApp6.View
 
 
             headers = new string[] {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
-            "â†‘ Max vÃ½Å¡ka",
+            "Záznamù",
+            "^ Max vıška",
             "---",
-            "Î£ CelkovÃ¡ vÃ½Å¡ka",
+            "? Celková vıška",
             "---",
-            "Ã¸ PrÅ¯mÄ›r",
+            "o Prùmìr",
             "---",
             "Hodnoty"
             };
@@ -902,7 +903,7 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_maxheights", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.vÃ½Å¡ka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.vıška)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
@@ -913,16 +914,16 @@ namespace WpfApp6.View
 
 
             headers = new string[] {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
-            "MinimÃ¡lnÃ­ vÃ½Å¡ka",
-            "Î£ CelkovÃ¡ doba",
+            "Záznamù",
+            "Minimální vıška",
+            "? Celková doba",
             "---",
-            "Î£ vÃ½Å¡ky / Î£ bodÅ¯",
-            "BodÅ¯ za metr",
+            "? vıšky / ? bodù",
+            "Bodù za metr",
             "---",
             "Hodnoty"
             };
@@ -942,27 +943,27 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_minheights", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.vÃ½Å¡ka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.vıška)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
-            #region Äas vs vÃ½Å¡ka
+            #region èas vs vıška
 
 
 
             headers = new string[] {
-            "PoÅ™adÃ­",
-            "SoutÄ›Å¾Ã­cÃ­",
-            "StÃ¡t",
+            "Poøadí",
+            "Soutìící",
+            "Stát",
             "ID",
-            "ZÃ¡znamÅ¯",
-            "MinimÃ¡lnÃ­ vÃ½Å¡ka",
-            "Ã¸ Äas v kole",
-            "Ã¸ vÃ½Å¡ka v kole",
-            "Î£ vÃ½Å¡ky / Î£ bodÅ¯",
-            "na 10 minut\nje tÅ™eba metrÅ¯",
+            "Záznamù",
+            "Minimální vıška",
+            "o èas v kole",
+            "o vıška v kole",
+            "? vıšky / ? bodù",
+            "na 10 minut\nje tøeba metrù",
             "---",
-            "Ze 100 metrÅ¯"
+            "Ze 100 metrù"
             };
 
             visibility = new string[]{
@@ -980,13 +981,13 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_timevsheight", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "ÄŒas vs. vÃ½Å¡ka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "Èas vs. vıška", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
 
 
-            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview", "SORG AIR MegavÃ½sledovka", "html",true );
+            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview", "SORG AIR Megavısledovka", "html",true );
 
 
             await Task.Delay(300);
@@ -1002,7 +1003,7 @@ namespace WpfApp6.View
             if (e.ChangedButton == MouseButton.Left)
             {
                 var value = ((TextBlock)e.Source).DataContext;
-                Console.WriteLine(value);
+                DebugLogger.Log(DebugCategory.GENERAL, value.ToString());
 
                 VM.BINDING_SELECTED_AGECAT = value.ToString();
             }
@@ -1012,22 +1013,22 @@ namespace WpfApp6.View
 
         private void TextBlock_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            Console.WriteLine("sdasdasd");
+            DebugLogger.Log(DebugCategory.GENERAL, "sdasdasd");
         }
 
         private async void results_usersbycat_Click(object sender, RoutedEventArgs e)
         {
             int pocetnesenioru = Convert.ToInt32(VM.SQL_READSOUTEZDATA("select count(U.ID) from users U where agecat > 0", ""));
 
-            Console.WriteLine("pocetnesenioru " + pocetnesenioru);
+            DebugLogger.Log(DebugCategory.GENERAL, "pocetnesenioru " + pocetnesenioru);
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (VM.BINDING_SELECTED_AGECAT_ID == 99 & pocetnesenioru >= 3)
             {
 
-                var result = await currentWindow.ShowMessageAsync("VÄ›kovÃ© kategorie", "Je 3 a vÃ­ce soutÄ›Å¾Ã­cÃ­ch v neseniorskÃ© vÄ›kovÃ© kategorii. " +
-                    "MÄ›l bys vyhlÃ¡sit vÃ½sledky zvlÃ¡Å¡tÄ› dle vÄ›kovÃ½ch kategoriÃ­ a nikoliv spoleÄnou pro vÅ¡echny."
+                var result = await currentWindow.ShowMessageAsync("Vìkové kategorie", "Je 3 a více soutìících v neseniorské vìkové kategorii. " +
+                    "Mìl bys vyhlásit vısledky zvláštì dle vìkovıch kategorií a nikoliv spoleènou pro všechny."
                     , MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
             }
@@ -1035,7 +1036,7 @@ namespace WpfApp6.View
 
 
 
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poÄÃ­tÃ¡m, tÅ™Ã­dÃ­m...");
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poèítám, tøídím...");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -1284,7 +1285,7 @@ namespace WpfApp6.View
             System.Threading.Thread.Sleep(50);
 
 
-            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_resuls", "VÃ½sledky vÄ›kovÃ½ch kategoriÃ­", "html", true);
+            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_resuls", "Vısledky vìkovıch kategorií", "html", true);
 
         }
     }

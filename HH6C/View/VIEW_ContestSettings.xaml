@@ -628,7 +628,7 @@
                     Title="Použít jako šablonu"
                     Width="158"
                     Height="Auto"
-                    Margin="0,14,152,-95"
+                    Margin="0,14,152,10"
                     HorizontalAlignment="Right"
                     HorizontalContentAlignment="Right"
                     mah:ControlsHelper.MouseOverBorderBrush="{DynamicResource MahApps.Brushes.Black}"

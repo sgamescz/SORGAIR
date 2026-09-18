@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -7,10 +7,11 @@ using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 using System.Globalization;
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro FirstView.xaml
+    /// InterakËnÌ logika pro FirstView.xaml
     /// </summary>
     public partial class Finals : UserControl
     {
@@ -49,15 +50,15 @@ namespace WpfApp6.View
         private async void maintimer_stop_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Zastaven√≠ odpoƒçtu", "Opravdu chce≈° ukonƒçit aktu√°ln√≠ odpoƒçet ƒçasu ??", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("ZastavenÌ odpoËtu", "Opravdu chceö ukonËit aktu·lnÌ odpoËet Ëasu ??", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Negative)
             {
-                Console.WriteLine("No");
+                DebugLogger.Log(DebugCategory.GENERAL, "No");
             }
             else
             {
-                Console.WriteLine("yes");
+                DebugLogger.Log(DebugCategory.GENERAL, "yes");
                 VM.clock_FINAL_MAIN_stop();
 
             }
@@ -71,11 +72,11 @@ namespace WpfApp6.View
         private void maintimer_play_Click(object sender, RoutedEventArgs e)
         {
 
-            //Console.WriteLine(VM.MODEL_CONTEST_SOUNDS_MAIN.Count);
+            //DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTEST_SOUNDS_MAIN.Count);
 
             //for (int i = 0; i < VM.MODEL_CONTEST_SOUNDS_MAIN.Count; i++)
             //{
-            //   Console.WriteLine(VM.MODEL_CONTEST_SOUNDS_MAIN[i].VALUE.ToString() + " --- " + VM.MODEL_CONTEST_SOUNDS_MAIN[i].TEXTVALUE.ToString());
+            //   DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTEST_SOUNDS_MAIN[i].VALUE.ToString() + " --- " + VM.MODEL_CONTEST_SOUNDS_MAIN[i].TEXTVALUE.ToString());
             //}
 
            
@@ -100,7 +101,7 @@ namespace WpfApp6.View
 
 
 
-            Console.WriteLine(VM.BIND_SCOREENTRY_SELECTEDFINAL_ROUND + "_"+ VM.BIND_SCOREENTRY_SELECTEDFINAL_GROUP+ "_" + VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SCOREENTRY_SELECTEDFINAL_ROUND + "_"+ VM.BIND_SCOREENTRY_SELECTEDFINAL_GROUP+ "_" + VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT);
             VM.FUNCTION_SCOREENTRY_LOAD_USERDATA(VM.BIND_SCOREENTRY_SELECTEDFINAL_ROUND + 100, VM.BIND_SCOREENTRY_SELECTEDFINAL_GROUP, VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT);
             scoreentry.IsOpen = true;
             scoreentry_minutes.Focus();
@@ -112,7 +113,7 @@ namespace WpfApp6.View
 
         private void show_refly_form()
         {
-            Console.WriteLine(VM.BIND_SELECTED_FINAL_ROUND + "_"+ VM.BIND_SELECTED_FINAL_GROUP+"_" + VM.BIND_SELECTED_FINAL_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SELECTED_FINAL_ROUND + "_"+ VM.BIND_SELECTED_FINAL_GROUP+"_" + VM.BIND_SELECTED_FINAL_STARTPOINT);
             VM.FUNCTION_SCOREENTRY_LOAD_USERDATA(VM.BIND_SELECTED_FINAL_ROUND + 100, VM.BIND_SELECTED_FINAL_GROUP, VM.BIND_SELECTED_FINAL_STARTPOINT);
             refly.IsOpen = true;
             _isscoreentryopen = true;
@@ -124,9 +125,9 @@ namespace WpfApp6.View
         {
 
             Button tagbutton = sender as Button;
-            Console.WriteLine("AHAH:" + tagbutton.Tag.ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, "AHAH:" + tagbutton.Tag.ToString());
             VM.BIND_SELECTED_FINAL_STARTPOINT = int.Parse(tagbutton.Tag.ToString());
-            Console.WriteLine("BIND_SELECTED_FINAL_STARTPOINT" + VM.BIND_SELECTED_FINAL_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_FINAL_STARTPOINT" + VM.BIND_SELECTED_FINAL_STARTPOINT);
 
 
             VM.BIND_SELECTED_FINAL_STARTPOINT = int.Parse(tagbutton.Tag.ToString());
@@ -158,8 +159,8 @@ namespace WpfApp6.View
         public void savescore_event(bool quick_partial_save)
         {
 
-            Console.WriteLine(quick_partial_save);
-            Console.WriteLine("savescore_event");
+            DebugLogger.Log(DebugCategory.GENERAL, quick_partial_save.ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, "savescore_event");
             if (quick_partial_save == true)
             {
 
@@ -241,7 +242,7 @@ namespace WpfApp6.View
                 _RAWSCORE = _time_points + _height_points + _landings;
 
 
-                Console.WriteLine("_RAWSCORE is " + _RAWSCORE);
+                DebugLogger.Log(DebugCategory.GENERAL, "_RAWSCORE is " + _RAWSCORE);
 
                 if (scoreentry_penlocal.SelectedIndex >= 0 )
                 {
@@ -264,8 +265,8 @@ namespace WpfApp6.View
                 }
 
 
-                Console.WriteLine("pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
-                Console.WriteLine("fixed rawscore is " + _RAWSCORE);
+                DebugLogger.Log(DebugCategory.GENERAL, "pen is " + VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE);
+                DebugLogger.Log(DebugCategory.GENERAL, "fixed rawscore is " + _RAWSCORE);
 
 
                 if (_time > (VM.MODEL_CONTEST_RULES[0].TIME1LIMIT + (VM.MODEL_CONTEST_RULES[0].FINALROUNDLENGHT - VM.MODEL_CONTEST_RULES[0].BASEROUNDLENGHT)) && VM.MODEL_CONTEST_RULES[0].DELETEALL1 == true)
@@ -300,8 +301,8 @@ namespace WpfApp6.View
                 VM.FUNCTION_SCOREENTRY_SAVE_SCORE(VM.BIND_SCOREENTRY_SELECTEDFINAL_ROUND+100, VM.BIND_SCOREENTRY_SELECTEDFINAL_GROUP, VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT, VM.Player_Selected[0].ID, VM.BINDING_Timer_listofminutes[scoreentry_minutes.SelectedIndex].Value, VM.BINDING_Timer_listofseconds[scoreentry_seconds.SelectedIndex].Value, VM.BINDING_Timer_listoflandings[scoreentry_landing.SelectedIndex].VALUE , VM.BINDING_Timer_listofheights[scoreentry_height.SelectedIndex].Value, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationlocal[scoreentry_penlocal.SelectedIndex].ID, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].VALUE, VM.BINDING_Timer_listofpenalisationglobal[scoreentry_penglobal.SelectedIndex].ID, VM.Player_Selected[0].SCORE_RAW, VM.Player_Selected[0].SCORE_PREP,isnondeletable.IsOn,false);
                 VM.Player_Selected[0].SCORE_RAW = _RAWSCORE_STR;
                 VM.Player_Selected[0].SCORE_PREP = _PREPSCORE_STR;
-                Console.WriteLine(VM.Player_Selected[0].SCORE_RAW);
-                Console.WriteLine(VM.Player_Selected[0].SCORE_PREP);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected[0].SCORE_RAW);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.Player_Selected[0].SCORE_PREP);
                 aktualscore.Content = "ACTSCORE : " + VM.Player_Selected[0].SCORE_PREP + " ==  [ RAW : " + VM.Player_Selected[0].SCORE_RAW + " ]";
 
                 }
@@ -484,8 +485,8 @@ namespace WpfApp6.View
 
                 if (VM.BIND_SQL_SOUTEZ_ENTRYSTYLENEXT == true)
                 {
-                    Console.WriteLine("VM.BIND_SELECTED_STARTPOINT" + VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT);
-                    Console.WriteLine("VM.BIND_SQL_SOUTEZ_STARTPOINTSFINALE" + VM.BIND_SQL_SOUTEZ_STARTPOINTSFINALE);
+                    DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SELECTED_STARTPOINT" + VM.BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT);
+                    DebugLogger.Log(DebugCategory.GENERAL, "VM.BIND_SQL_SOUTEZ_STARTPOINTSFINALE" + VM.BIND_SQL_SOUTEZ_STARTPOINTSFINALE);
 
                     if (TMP_BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT < VM.BIND_SQL_SOUTEZ_STARTPOINTSFINALE)
                     {
@@ -554,7 +555,7 @@ namespace WpfApp6.View
             }
             catch (Exception aaa)
             {
-                Console.WriteLine(aaa.Message);
+                DebugLogger.Log(DebugCategory.GENERAL, aaa.Message);
             }
 
 
@@ -563,9 +564,9 @@ namespace WpfApp6.View
         private void Button_Click_3(object sender, RoutedEventArgs e)
         {
             Button tagbutton = sender as Button;
-            Console.WriteLine("AHAH:" + tagbutton.Tag.ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, "AHAH:" + tagbutton.Tag.ToString());
             VM.BIND_SELECTED_FINAL_STARTPOINT = int.Parse(tagbutton.Tag.ToString());
-            Console.WriteLine("BIND_SELECTED_FINAL_STARTPOINT" + VM.BIND_SELECTED_FINAL_STARTPOINT);
+            DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_FINAL_STARTPOINT" + VM.BIND_SELECTED_FINAL_STARTPOINT);
             show_refly_form();
         }
 
@@ -650,8 +651,8 @@ namespace WpfApp6.View
 
             //VM.SQL_SAVESOUTEZDATA("update score set userid=" + userid + ", entered='False' where rnd=" + round + " and grp=" + refly_group + " and stp=" + tmp_first_empty_stp + "");
             //VM.SQL_SAVESOUTEZDATA("update matrix set user=" + userid + " where rnd=" + round + " and grp=" + refly_group + " and stp=" + tmp_first_empty_stp + "");
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("P≈ôi≈ôazen√≠ refly", "Soutƒõ≈æ√≠c√≠ byli za≈ôazeni do opravn√©ho letu", MessageDialogStyle.Affirmative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("P¯i¯azenÌ refly", "SoutÏûÌcÌ byli za¯azeni do opravnÈho letu", MessageDialogStyle.Affirmative);
 
 
         }

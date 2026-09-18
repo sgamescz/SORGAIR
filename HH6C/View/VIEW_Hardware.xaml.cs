@@ -17,6 +17,7 @@ using System.Net;
 using System.IO;
 using System.Net.Cache;
 using System.Globalization;
+using WpfApp6.Helper;
 
 
 namespace WpfApp6.View
@@ -94,7 +95,7 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
             var controller = await currentWindow.ShowProgressAsync("Detecting, please wait...", "Detecting SORG AIR Hardware...");
 
             await Task.Delay(500);
@@ -103,16 +104,16 @@ namespace WpfApp6.View
             // Get a list of serial port names.
             string[] ports = SerialPort.GetPortNames();
 
-            Console.WriteLine("The following serial ports were found:" + ports);
+            DebugLogger.Log(DebugCategory.SERIAL_PORT, "The following serial ports were found:" + ports);
             controller.SetMessage("Avaiable ports : " + string.Join(", ", ports));
             await Task.Delay(1000);
 
-            Console.WriteLine("[{0}]", string.Join(", ", ports));
+            DebugLogger.Log(DebugCategory.SERIAL_PORT, "[{0}]", string.Join(", ", ports));
 
             // Display each port name to the console.
             foreach (string port in ports)
             {
-                Console.WriteLine("Checking port:" + port);
+                DebugLogger.Log(DebugCategory.SERIAL_PORT, "Checking port:" + port);
                 controller.SetProgress(0.1);
                 controller.SetMessage("Checking port : " + port);
                 await Task.Delay(500);
@@ -191,7 +192,7 @@ namespace WpfApp6.View
                 
                 byte[] bytes = { 0x83, 0x1, 0x0, 0x0, 0x84, 0x81};
                 VM._serialPort.Write(bytes, 0, bytes.Length);
-                Console.WriteLine("serial open");
+                DebugLogger.Log(DebugCategory.HARDWARE, "serial open");
                 VM.HARDWARE_CLOCK_OLD_ISCONNECTED = true;
 
 

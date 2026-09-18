@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using WpfApp6.Model;
@@ -9,7 +9,6 @@ using System.Linq;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 using System.Threading.Tasks;
-
 using System.Net;
 using System.Net.Mail;
 using System;
@@ -28,11 +27,15 @@ using System.Net.Cache;
 using System.Globalization;
 using SORGAIR.Properties.Lang;
 using System.Windows.Media.Media3D;
+using WpfApp6.Helper;
+using WpfApp6.Helper;
+using WpfApp6.Helper;
+
 
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro UserControl1.xaml
+    /// InterakËnÌ logika pro UserControl1.xaml
     /// </summary>
     public partial class Online : UserControl
     {
@@ -49,7 +52,7 @@ namespace WpfApp6.View
         private async void Button_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
 
 
@@ -57,7 +60,7 @@ namespace WpfApp6.View
 
             //toto overuje, zda soutez s takovym XYASDASD id existuje
             string remoteUrl = "http://api.sorgair.com/api_online_results.php?action=verifyifexist&id="+VM.CONTENT_RANDOM_ID;
-            Console.WriteLine(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
             HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
             HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
             HttpWebRequest.DefaultCachePolicy = policy;
@@ -67,13 +70,13 @@ namespace WpfApp6.View
             StreamReader reader = new StreamReader(response.GetResponseStream());
             string result = reader.ReadToEnd();
 
-            Console.WriteLine(result);
+            DebugLogger.Log(DebugCategory.GENERAL, result);
             if (result == "")
             {
-                Console.WriteLine("soutez neexistuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "soutez neexistuje");
 
 
-                var controller = await currentWindow.ShowProgressAsync("Online syst√©m", "Vytv√°≈ô√≠m online z√°znam soutƒõ≈æe");
+                var controller = await currentWindow.ShowProgressAsync("Online systÈm", "Vytv·¯Ìm online z·znam soutÏûe");
                 controller.SetProgress(0);
 
 
@@ -94,7 +97,7 @@ namespace WpfApp6.View
                     + "&isjuniors=False"
                     + "&sorgairidentifikator=" + VM.CONTENT_RANDOM_ID
                     ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                 httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
                 policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                 HttpWebRequest.DefaultCachePolicy = policy;
@@ -109,7 +112,7 @@ namespace WpfApp6.View
                 result = reader.ReadToEnd();
                 int noveonlineidsouteze=0;
                 int.TryParse(result,out noveonlineidsouteze);
-                Console.WriteLine(noveonlineidsouteze);
+                DebugLogger.Log(DebugCategory.GENERAL, noveonlineidsouteze.ToString());
                 VM.CONTENT_MASTER_ID = noveonlineidsouteze;
 
 
@@ -137,7 +140,7 @@ namespace WpfApp6.View
                         + "&team=" + VM.Players[i].TEAM
                         + "&customagecat=" + VM.Players[i].CUSTOMAGECAT
                         ;
-                    Console.WriteLine(remoteUrl);
+                    DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                     httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
                     policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                     HttpWebRequest.DefaultCachePolicy = policy;
@@ -166,7 +169,7 @@ namespace WpfApp6.View
                         + "&desc=" +(i+1)
                         + "&desc2=" + (i+1)
                         ;
-                    Console.WriteLine(remoteUrl);
+                    DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                     httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
                     policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                     HttpWebRequest.DefaultCachePolicy = policy;
@@ -188,7 +191,7 @@ namespace WpfApp6.View
                             + "&desc=" + (y + 1)
                             + "&desc2=" + (y + 1)
                             ;
-                        Console.WriteLine(remoteUrl);
+                        DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                         httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
                         policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                         HttpWebRequest.DefaultCachePolicy = policy;
@@ -227,7 +230,7 @@ namespace WpfApp6.View
                             + "&stp=" + stp
                             + "&insorguserid=" + kdo
                             ;
-                            Console.WriteLine(remoteUrl);
+                            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                         httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
                         policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                         HttpWebRequest.DefaultCachePolicy = policy;
@@ -264,7 +267,7 @@ namespace WpfApp6.View
                                "&skrtaci=0"
 
                                ;
-                            Console.WriteLine(remoteUrl);
+                            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl);
                                 HttpWebRequest httpRequest2 = (HttpWebRequest)WebRequest.Create(remoteUrl2);
                                 HttpRequestCachePolicy policy2 = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
                                 HttpWebRequest.DefaultCachePolicy = policy2;
@@ -274,7 +277,7 @@ namespace WpfApp6.View
                                 StreamReader reader2 = new StreamReader(response2.GetResponseStream());
                                 string result2 = reader2.ReadToEnd();
 
-                                Console.WriteLine(result2);
+                                DebugLogger.Log(DebugCategory.GENERAL, result2);
                            
 
 
@@ -295,7 +298,7 @@ namespace WpfApp6.View
 
 
 
-                var msgresult = await currentWindow.ShowMessageAsync("Online syst√©m", "Soutƒõ≈æ vytvo≈ôena a aktivov√°na. Nyn√≠ se budou v√Ωsledky realtime p≈ôen√°≈°et do SAEMu."
+                var msgresult = await currentWindow.ShowMessageAsync("Online systÈm", "SoutÏû vytvo¯ena a aktivov·na. NynÌ se budou v˝sledky realtime p¯en·öet do SAEMu."
   , MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
 
@@ -308,16 +311,16 @@ namespace WpfApp6.View
 
                 int noveonlineidsouteze = 0;
                 int.TryParse(result, out noveonlineidsouteze);
-                Console.WriteLine(noveonlineidsouteze);
+                DebugLogger.Log(DebugCategory.GENERAL, noveonlineidsouteze.ToString());
                 VM.CONTENT_MASTER_ID = noveonlineidsouteze;
                 MessageBox.Show(VM.CONTENT_MASTER_ID.ToString());
 
 
-                var msgresult = await currentWindow.ShowMessageAsync("Online syst√©m", "Nelze vytvo≈ôit online z√°znam s t√≠mto ID. Pros√≠m vygenerujte nov√©  ikonou vlevo."
+                var msgresult = await currentWindow.ShowMessageAsync("Online systÈm", "Nelze vytvo¯it online z·znam s tÌmto ID. ProsÌm vygenerujte novÈ  ikonou vlevo."
     , MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
 
-                Console.WriteLine("soutez bohuzel existuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "soutez bohuzel existuje");
 
             }
 
@@ -356,8 +359,8 @@ namespace WpfApp6.View
             }
 
             var response = (FtpWebResponse)request.GetResponse();
-            Console.WriteLine("Upload done: {0}", response.StatusDescription);
-            Console.WriteLine(contestid);
+            DebugLogger.Log(DebugCategory.GENERAL, "Upload done: {0}", response.StatusDescription);
+            DebugLogger.Log(DebugCategory.GENERAL, contestid);
             response.Close();
         }
 
@@ -366,8 +369,8 @@ namespace WpfApp6.View
 
         private async void uploaddb_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v√Ωsledovku na stoupak.cz ?", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v˝sledovku na stoupak.cz ?", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative)
             {
 
@@ -417,24 +420,24 @@ namespace WpfApp6.View
                 "Visible"
             };
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytv√°≈ô√≠m velmi zajmavou statistiku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytv·¯Ìm velmi zajmavou statistiku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
 
 
 
-            VM.print_userslist("frame_empty", "data_userlist", "print_userlist", "Seznam soutƒõ≈æ√≠c√≠ch", "memory");
+            VM.print_userslist("frame_empty", "data_userlist", "print_userlist", "Seznam soutÏûÌcÌch", "memory");
 
 
-            //VM.print_userstatistics("frame_empty", "data_userstatistics", "print_userstatistics", "Statistiky u≈æivatel≈Ø", "memory");
+            //VM.print_userstatistics("frame_empty", "data_userstatistics", "print_userstatistics", "Statistiky uûivatel˘", "memory");
 
 
-            VM.print_matrix("frame_empty", "data_matrix", "print_basic_resuls", "Rozlosov√°n√≠", "memory");
+            VM.print_matrix("frame_empty", "data_matrix", "print_basic_resuls", "Rozlosov·nÌ", "memory");
 
 
-            #region Z√°kladn√≠ v√Ωsledky
+            #region Z·kladnÌ v˝sledky
 
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
@@ -504,13 +507,13 @@ namespace WpfApp6.View
 
 
 
-            VM.print_basicresults("frame_empty", "data_empty", "print_basic_resuls", "Z√°kladn√≠ v√Ωsledky", "memory", visibility);
+            VM.print_basicresults("frame_empty", "data_empty", "print_basic_resuls", "Z·kladnÌ v˝sledky", "memory", visibility);
 
             #endregion
 
 
 
-            #region celkov√© v√Ωsledky
+            #region celkovÈ v˝sledky
 
 
 
@@ -647,28 +650,28 @@ namespace WpfApp6.View
 
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 99);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[0], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[0], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 0);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[1], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[1], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 1);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[2], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[2], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 2);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[3], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[3], "memory", visibility);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 3);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[4], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[4], "memory", visibility);
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("users_complete", 99, 4);
-            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "Celkov√© v√Ωsledky - " + VM.agecatitems[5], "memory", visibility);
+            VM.print_completeresults("frame_empty", "data_empty", "print_complete_resuls", "CelkovÈ v˝sledky - " + VM.agecatitems[5], "memory", visibility);
 
             System.Threading.Thread.Sleep(50);
 
@@ -681,14 +684,14 @@ namespace WpfApp6.View
             ///
 
             string[] headers = {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
-            "√∏ Pr≈Ømƒõr",
+            "Z·znam˘",
+            "o Pr˘mÏr",
             "---",
-            "Œ£ Suma",
+            "? Suma",
             "---",
             "---",
             "---",
@@ -707,7 +710,7 @@ namespace WpfApp6.View
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_averagelandings", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_landing", "statistics_landing", "memory", headers, visibility);
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_landing", "P≈ôist√°n√≠", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_landing", "P¯ist·nÌ", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
 
             ///////////////////////////////////////////////////////////
             #endregion
@@ -716,15 +719,15 @@ namespace WpfApp6.View
             #region letovy cas
 
             headers = new string[] {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
+            "Z·znam˘",
             "---",
-            "Œ£ Celkov√° doba",
+            "? Celkov· doba",
             "---",
-            "√∏ Pr≈Ømƒõr kola",
+            "o Pr˘mÏr kola",
             "---",
             "---",
             "Hodnoty"
@@ -743,7 +746,7 @@ namespace WpfApp6.View
 
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_flighttime", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_flighttime", "statistics_flighttime", "memory", headers, visibility);
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_flighttime", "Letov√Ω ƒças", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_flighttime", "Letov˝ Ëas", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
 
             #endregion
 
@@ -751,14 +754,14 @@ namespace WpfApp6.View
 
 
             headers = new string[] {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
-            "√∏ Pr≈Ømƒõr",
+            "Z·znam˘",
+            "o Pr˘mÏr",
             "---",
-            "Œ£ Suma",
+            "? Suma",
             "---",
             "---",
             "---",
@@ -780,7 +783,7 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_averageheights", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_averageheights", "Pr≈Ømƒõrn√° v√Ω≈°ka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_complete_resuls", "statistics_averageheights", "Pr˘mÏrn· v˝öka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
@@ -791,16 +794,16 @@ namespace WpfApp6.View
 
 
             headers = new string[] {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
-            "‚Üë Max v√Ω≈°ka",
+            "Z·znam˘",
+            "^ Max v˝öka",
             "---",
-            "Œ£ Celkov√° v√Ω≈°ka",
+            "? Celkov· v˝öka",
             "---",
-            "√∏ Pr≈Ømƒõr",
+            "o Pr˘mÏr",
             "---",
             "Hodnoty"
             };
@@ -820,7 +823,7 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_maxheights", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.v√Ω≈°ka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_maxheights", "statistics_maxheights", "Gagarin (max.v˝öka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
@@ -831,16 +834,16 @@ namespace WpfApp6.View
 
 
             headers = new string[] {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
-            "Minim√°ln√≠ v√Ω≈°ka",
-            "Œ£ Celkov√° doba",
+            "Z·znam˘",
+            "Minim·lnÌ v˝öka",
+            "? Celkov· doba",
             "---",
-            "Œ£ v√Ω≈°ky / Œ£ bod≈Ø",
-            "Bod≈Ø za metr",
+            "? v˝öky / ? bod˘",
+            "Bod˘ za metr",
             "---",
             "Hodnoty"
             };
@@ -860,27 +863,27 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_minheights", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.v√Ω≈°ka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_minheights", "statistics_minheights", "Krtek (min.v˝öka)", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
-            #region ƒças vs v√Ω≈°ka
+            #region Ëas vs v˝öka
 
 
 
             headers = new string[] {
-            "Po≈ôad√≠",
-            "Soutƒõ≈æ√≠c√≠",
-            "St√°t",
+            "Po¯adÌ",
+            "SoutÏûÌcÌ",
+            "St·t",
             "ID",
-            "Z√°znam≈Ø",
-            "Minim√°ln√≠ v√Ω≈°ka",
-            "√∏ ƒças v kole",
-            "√∏ v√Ω≈°ka v kole",
-            "Œ£ v√Ω≈°ky / Œ£ bod≈Ø",
-            "na 10 minut\nje t≈ôeba metr≈Ø",
+            "Z·znam˘",
+            "Minim·lnÌ v˝öka",
+            "o Ëas v kole",
+            "o v˝öka v kole",
+            "? v˝öky / ? bod˘",
+            "na 10 minut\nje t¯eba metr˘",
             "---",
-            "Ze 100 metr≈Ø"
+            "Ze 100 metr˘"
             };
 
             visibility = new string[]{
@@ -898,20 +901,20 @@ namespace WpfApp6.View
             VM.FUNCTION_RESULTS_LOAD_RESULTS("statistics_timevsheight", VM.BIND_SQL_SOUTEZ_ROUNDS, 99);
             //VM.print_statistics("statistics_c_averageheights", "statistics_averageheights", "memory", headers, visibility);
 
-            VM.print_statistics("frame_empty", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "ƒåas vs. v√Ω≈°ka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
+            VM.print_statistics("frame_empty", "data_empty", "print_statistics_timevsheights", "statistics_timevsheights", "»as vs. v˝öka", "memory", headers, visibility, VM.BIND_SQL_SOUTEZ_ROUNDS);
             #endregion
 
 
 
             if (output_type == "html")
             {
-                VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR Megav√Ωsledovka", output_type, true);
+                VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR Megav˝sledovka", output_type, true);
             }
 
 
             if (output_type == "mpdf")
             {
-                VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR Megav√Ωsledovka", "mpdf", false);
+                VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR Megav˝sledovka", "mpdf", false);
             }
 
 
@@ -922,11 +925,11 @@ namespace WpfApp6.View
 
             var parsedDate = DateTime.Parse(VM.BIND_SQL_SOUTEZ_DATUM);
 
-            Console.WriteLine("BIND_SQL_SOUTEZ_NAZEV:" + VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN);
+            DebugLogger.Log(DebugCategory.GENERAL, "BIND_SQL_SOUTEZ_NAZEV:" + VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN);
 
             string newfilename = (VM.BIND_SQL_SOUTEZ_KATEGORIE + "_" + RemoveDiacritics(VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN) + "_" + parsedDate.ToString("yyyy_MM_dd")).ToLower();
 
-            Console.WriteLine("REMOVED_BIND_SQL_SOUTEZ_NAZEV:" + RemoveDiacritics(VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN));
+            DebugLogger.Log(DebugCategory.GENERAL, "REMOVED_BIND_SQL_SOUTEZ_NAZEV:" + RemoveDiacritics(VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN));
 
             if (kamposlat == "sorgair.com") {
                 UploadFileToFtp("ftp://187428.w28.wedos.net", "print_complete_overview_for_sending.html", "w187428_kalendarvysledky", "xGjprNNg", VM.BIND_SQL_SACALENDAR_NUMBER + "_" + VM.BIND_SQL_SOUTEZ_SMCRID + "_" + newfilename +".html");
@@ -938,13 +941,13 @@ namespace WpfApp6.View
 
             if (kamposlat.Contains("@"))
             {
-                email_send(kamposlat, "MEGAV√Ωsledovka ze soutƒõ≈æe: " + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN, "mv" + VM.BIND_SQL_SOUTEZ_SMCRID + ".pdf");
+                email_send(kamposlat, "MEGAV˝sledovka ze soutÏûe: " + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV_CLEAN, "mv" + VM.BIND_SQL_SOUTEZ_SMCRID + ".pdf");
 
             }
 
 
             await controller.CloseAsync();
-            await currentWindow.ShowMessageAsync("Odesl√°n√≠ soutƒõ≈æe", "Data soutƒõ≈æe byly odesl√°ny, d√≠ky!", MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
+            await currentWindow.ShowMessageAsync("Odesl·nÌ soutÏûe", "Data soutÏûe byly odesl·ny, dÌky!", MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
             //var url = "mailto:emailnameu@domain.com&attachment=c:/asw/tisk.txt";
             //System.Diagnostics.Process.Start(url);
@@ -957,8 +960,8 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytv√°≈ô√≠m ofici√°ln√≠ v√Ωsledovku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Vytv·¯Ìm ofici·lnÌ v˝sledovku");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -1073,7 +1076,7 @@ namespace WpfApp6.View
 
 
 
-            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR ofici√°ln√≠ v√Ωsledovka", output_type, false);
+            VM.print_memory_to_file("frame_with_contest_info", "data_empty", "print_complete_overview_for_sending", "SORG AIR ofici·lnÌ v˝sledovka", output_type, false);
 
 
             controller.SetProgress(0.9);
@@ -1087,11 +1090,11 @@ namespace WpfApp6.View
 
             if (kamposlat == "smcr")
             {
-                email_send("kalendar@klem.cz", "V√Ωsledovka pro SMƒåR ze soutƒõ≈æe: " + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV, "v"+ VM.BIND_SQL_SOUTEZ_SMCRID + ".pdf");
+                email_send("kalendar@klem.cz", "V˝sledovka pro SM»R ze soutÏûe: " + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV, "v"+ VM.BIND_SQL_SOUTEZ_SMCRID + ".pdf");
             }
 
             await controller.CloseAsync();
-            await currentWindow.ShowMessageAsync("Odesl√°n√≠ soutƒõ≈æe", "Data soutƒõ≈æe byly odesl√°ny, d√≠ky!", MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
+            await currentWindow.ShowMessageAsync("Odesl·nÌ soutÏûe", "Data soutÏûe byly odesl·ny, dÌky!", MessageDialogStyle.Affirmative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true });
 
             //var url = "mailto:emailnameu@domain.com&attachment=c:/asw/tisk.txt";
             //System.Diagnostics.Process.Start(url);
@@ -1127,7 +1130,7 @@ namespace WpfApp6.View
 
             string fixcontestname = stringBuilder.ToString().Normalize(NormalizationForm.FormC);
             fixcontestname = fixcontestname.Replace(Lang.contest_name + " : ", string.Empty);
-            Console.WriteLine(Lang.contest_name + " : ");
+            DebugLogger.Log(DebugCategory.GENERAL, Lang.contest_name + " : ");
             fixcontestname = fixcontestname.Replace(" ", string.Empty);
             return fixcontestname;
         }
@@ -1142,7 +1145,7 @@ namespace WpfApp6.View
             mail.From = new MailAddress("robot@sorgair.com");
             mail.To.Add(prijemce);
             mail.Subject = subject;
-            mail.Body = "N√≠≈æe je v√Ωsledovka se soutƒõ≈æe SMƒåRID:" + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV;
+            mail.Body = "NÌûe je v˝sledovka se soutÏûe SM»RID:" + VM.BIND_SQL_SOUTEZ_SMCRID + " - " + VM.BIND_SQL_SOUTEZ_NAZEV;
 
             System.Net.Mail.Attachment attachment;
             
@@ -1174,8 +1177,8 @@ namespace WpfApp6.View
 
         private async void uploaddb_sorgair_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v√Ωsledovku na sorgair.com (kalend√°≈ô) ?", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v˝sledovku na sorgair.com (kalend·¯) ?", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative) { 
 
                 vytvor_megavysledovku_pro_odeslani_a_odesli("sorgair.com", "html");
@@ -1185,11 +1188,11 @@ namespace WpfApp6.View
 
         private async void sendtosmcr_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v√Ωsledovku na SMƒåR?", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v˝sledovku na SM»R?", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative)
             {
-                var result2 = await currentWindow.ShowInputAsync("SM≈ò", "Zadej ƒç√≠slo soutƒõ≈æe na SMƒåR", new MetroDialogSettings() { DefaultText = VM.BIND_SQL_SOUTEZ_SMCRID });
+                var result2 = await currentWindow.ShowInputAsync("SMÿ", "Zadej ËÌslo soutÏûe na SM»R", new MetroDialogSettings() { DefaultText = VM.BIND_SQL_SOUTEZ_SMCRID });
                 if (result2 == null)
                 {
                     return;
@@ -1207,11 +1210,11 @@ namespace WpfApp6.View
 
         private async void sendviaemail_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v√Ωsledovku emailem?", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Odeslat?", "Odeslat v˝sledovku emailem?", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative)
             {
-                var result2 = await currentWindow.ShowInputAsync("Adres√°t", "Zadej email, kam v√Ωsledovka dojde", new MetroDialogSettings() { DefaultText = "info@sorgair.com" });
+                var result2 = await currentWindow.ShowInputAsync("Adres·t", "Zadej email, kam v˝sledovka dojde", new MetroDialogSettings() { DefaultText = "info@sorgair.com" });
                 if (result2 == null)
                 {
                     return;

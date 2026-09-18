@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,10 +18,11 @@ using MahApps.Metro.Controls;
 using System.IO;
 
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro nastavenisouteze.xaml
+    /// InterakËnÌ logika pro nastavenisouteze.xaml
     /// </summary>
     public partial class nastavenisouteze : UserControl
     {
@@ -39,7 +40,7 @@ namespace WpfApp6.View
 
             string content = (sender as Tile).Tag.ToString();
             string[] TAGY = content.Split('|');
-            Console.WriteLine(TAGY.Length);
+            DebugLogger.Log(DebugCategory.GENERAL, TAGY.Length.ToString());
             int a = TAGY.Length / 3;
 
             for (int i = 0; i < a; i++)
@@ -75,7 +76,7 @@ namespace WpfApp6.View
                 if (TAGY[(i * 3) + 2] == "BIND_SQL_SOUTEZ_JURY3") { vyplnenyinput = VM.BIND_SQL_SOUTEZ_JURY3 ;}
                 if (TAGY[(i * 3) + 2] == "BIND_SQL_SOUTEZ_STAT") { vyplnenyinput = VM.BIND_SQL_SOUTEZ_STAT; }
 
-                var currentWindow = this.TryFindParent<MetroWindow>();
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
                 var result = await currentWindow.ShowInputAsync(TAGY[(i*3)], TAGY[(i * 3)+1], new MetroDialogSettings() { DefaultText = vyplnenyinput });
                 if (result == null)
                     return;
@@ -117,7 +118,7 @@ namespace WpfApp6.View
             }
             catch
             {
-                Console.WriteLine("EER numericupdown - mohu ignorovat");
+                DebugLogger.Log(DebugCategory.GENERAL, "EER numericupdown - mohu ignorovat");
                 //MessageBox.Show("err");
             }
         }
@@ -142,8 +143,8 @@ namespace WpfApp6.View
         {
             if (( (NUM_BASEGROUPS.Value-1) * VM.BIND_SQL_SOUTEZ_STARTPOINTS)< VM.BIND_POCETSOUTEZICICH)
             {
-                var currentWindow = this.TryFindParent<MetroWindow>();
-                await currentWindow.ShowMessageAsync("Zmƒõnu nelze prov√©st", "Nelze ji≈æ ubrat skupina, proto≈æe by bylo v√≠ce soutƒõ≈æ√≠c√≠ch ne≈æ je startovn√≠ch pozic", MessageDialogStyle.Affirmative);
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                await currentWindow.ShowMessageAsync("ZmÏnu nelze provÈst", "Nelze jiû ubrat skupina, protoûe by bylo vÌce soutÏûÌcÌch neû je startovnÌch pozic", MessageDialogStyle.Affirmative);
 
             }
         }
@@ -152,8 +153,8 @@ namespace WpfApp6.View
         {
             if (((NUM_BASESTARTPOINTS.Value - 1) * VM.BIND_SQL_SOUTEZ_GROUPS) < VM.BIND_POCETSOUTEZICICH)
             {
-                var currentWindow = this.TryFindParent<MetroWindow>();
-                await currentWindow.ShowMessageAsync("Zmƒõnu nelze prov√©st", "Nelze ji≈æ ubrat startovi≈°tƒõ, proto≈æe by bylo v√≠ce soutƒõ≈æ√≠c√≠ch ne≈æ je startovn√≠ch pozic", MessageDialogStyle.Affirmative);
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+                await currentWindow.ShowMessageAsync("ZmÏnu nelze provÈst", "Nelze jiû ubrat startoviötÏ, protoûe by bylo vÌce soutÏûÌcÌch neû je startovnÌch pozic", MessageDialogStyle.Affirmative);
 
             }
         }
@@ -175,7 +176,7 @@ namespace WpfApp6.View
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
 
-            Console.WriteLine(VM.BIND_SQL_SOUTEZ_DBFILE);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SQL_SOUTEZ_DBFILE.ToString());
                 File.Copy(directory + "/Data/" + VM.BIND_SQL_SOUTEZ_DBFILE + ".db", directory + "/Data/config/empty_" + VM.BIND_NEWCONTEST_CATEGORY + ".db",true);
 
         }

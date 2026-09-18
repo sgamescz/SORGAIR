@@ -1,4 +1,4 @@
-Ôªøusing System.Threading.Tasks;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using WpfApp6.Model;
@@ -16,6 +16,9 @@ using System.Linq;
 using PdfSharp.Pdf.IO;
 using System.Data.Entity.Infrastructure;
 using SORGAIR.Properties.Lang;
+using WpfApp6.Helper;
+using WpfApp6.Helper;
+using WpfApp6.Helper;
 
 namespace WpfApp6.View
 {
@@ -64,7 +67,7 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
 
 
@@ -80,7 +83,7 @@ namespace WpfApp6.View
 
             if (VM.BIND_POCETSOUTEZICICH > (VM.BIND_SQL_SOUTEZ_GROUPS * VM.BIND_SQL_SOUTEZ_STARTPOINTS))
             {
-                MessageDialogResult result = await currentWindow.ShowMessageAsync("Nelze", "Je v√≠ce soutƒõ≈æ√≠c√≠ch ne≈æ startovi≈°≈•!", MessageDialogStyle.Affirmative);
+                MessageDialogResult result = await currentWindow.ShowMessageAsync("Nelze", "Je vÌce soutÏûÌcÌch neû startoviöù!", MessageDialogStyle.Affirmative);
             }
             else
             {
@@ -120,7 +123,7 @@ namespace WpfApp6.View
                                 double x = (VM.BIND_SQL_SOUTEZ_ROUNDS + 1) * (VM.BIND_SQL_SOUTEZ_GROUPS + 1);
                                 double progg = ((((r - 1) * (VM.BIND_SQL_SOUTEZ_GROUPS + 1)) + g) / x);
 
-                                Console.WriteLine(progg);
+                                DebugLogger.Log(DebugCategory.GENERAL, progg.ToString());
                                 VM.SQL_SAVESOUTEZDATA("insert into matrix (rnd,grp,stp,user) values (" + r + "," + g + "," + s + ",0)");
                                 VM.SQL_SAVESOUTEZDATA("insert into score (rnd,grp,stp,userid,entered) values (" + r + "," + g + "," + s + ",0,'True')");
                                 controller.SetProgress(progg);
@@ -175,14 +178,14 @@ namespace WpfApp6.View
 
                     for (var i = 0; i < lines.Length; i++)
                     {
-                        if (i > 2) //o≈ôez√°n√≠ prvn√≠ch 4 linek (poznamky, autor atd)
+                        if (i > 2) //o¯ez·nÌ prvnÌch 4 linek (poznamky, autor atd)
 
 
 
                         {
                             string radekzmatice = lines[i]; //nactu linku
                             string[] poleidnaradku = radekzmatice.Split(','); //rozsekam ji na casti
-                            Console.WriteLine("RADEK" + radekzmatice);
+                            DebugLogger.Log(DebugCategory.GENERAL, "RADEK" + radekzmatice);
                             for (var x = 1; x < poleidnaradku.Length + 1; x++)
                             {
                                 if (!uniqueStrings.Contains(poleidnaradku[x - 1]))
@@ -226,7 +229,7 @@ namespace WpfApp6.View
 
                       
 
-                                //MessageBox.Show("zad√°vam:" + g);
+                                //MessageBox.Show("zad·vam:" + g);
 
                             for (var s = 1; s < VM.BIND_SQL_SOUTEZ_STARTPOINTS + 1; s++)
                             {
@@ -255,7 +258,7 @@ namespace WpfApp6.View
                                 }
 
 
-                                //MessageBox.Show("zad√°no:" + g);
+                                //MessageBox.Show("zad·no:" + g);
 
                             }
 
@@ -278,9 +281,9 @@ namespace WpfApp6.View
                       //  {
                             List<string> uniqueStringsidcopy = new List<string>(uniqueStringsid);
                             //int polozka = -1;
-                            Console.WriteLine("Nov√© kolo, pln√≠m znova uniqueStringsidcopy");
-                            Console.WriteLine("uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
-                            Console.WriteLine("uniqueStringsid.Count:" + uniqueStringsid.Count);
+                            DebugLogger.Log(DebugCategory.GENERAL, "NovÈ kolo, plnÌm znova uniqueStringsidcopy");
+                            DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
+                            DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsid.Count:" + uniqueStringsid.Count);
 
                             for (var s = 1; s < VM.BIND_SQL_SOUTEZ_STARTPOINTS + 1; s++)
                             {
@@ -289,7 +292,7 @@ namespace WpfApp6.View
                                     int _id = 0;
                                     if (uniqueStringsidcopy.Count > 0)
                                     {
-                                        Console.WriteLine("uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
+                                        DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
                                         //polozka = polozka + 1;
                                         //var random = new Random();
                                         //int index = random.Next(uniqueStringsid.Count);
@@ -328,7 +331,7 @@ namespace WpfApp6.View
                     for (var i = 0; i < lines.Length; i++)
 
 
-                        if (i > 2) //o≈ôez√°n√≠ prvn√≠ch 4 linek (poznamky, autor atd)
+                        if (i > 2) //o¯ez·nÌ prvnÌch 4 linek (poznamky, autor atd)
 
                         {
 
@@ -394,11 +397,11 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (VM.BIND_POCETSOUTEZICICH > (VM.BIND_SQL_SOUTEZ_GROUPS * VM.BIND_SQL_SOUTEZ_STARTPOINTS))
             {
-                MessageDialogResult result = await currentWindow.ShowMessageAsync("Nelze", "Je v√≠ce soutƒõ≈æ√≠c√≠ch ne≈æ startovi≈°≈•!", MessageDialogStyle.Affirmative);
+                MessageDialogResult result = await currentWindow.ShowMessageAsync("Nelze", "Je vÌce soutÏûÌcÌch neû startoviöù!", MessageDialogStyle.Affirmative);
             }
             else
             {
@@ -438,7 +441,7 @@ namespace WpfApp6.View
                             double x = (VM.BIND_SQL_SOUTEZ_ROUNDS + 1) * (VM.BIND_SQL_SOUTEZ_GROUPS + 1);
                             double progg = ((((r - 1) * (VM.BIND_SQL_SOUTEZ_GROUPS + 1)) + g) / x);
 
-                            Console.WriteLine(progg);
+                            DebugLogger.Log(DebugCategory.GENERAL, progg.ToString());
                             VM.SQL_SAVESOUTEZDATA("insert into matrix (rnd,grp,stp,user) values (" + r + "," + g + "," + s + ",0)");
                             VM.SQL_SAVESOUTEZDATA("insert into score (rnd,grp,stp,userid,entered) values (" + r + "," + g + "," + s + ",0,'True')");
                             controller.SetProgress(progg);
@@ -496,9 +499,9 @@ namespace WpfApp6.View
                         //  {
                         List<string> uniqueStringsidcopy = new List<string>(uniqueStringsid);
                         //int polozka = -1;
-                        Console.WriteLine("Nov√© kolo, pln√≠m znova uniqueStringsidcopy");
-                        Console.WriteLine("uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
-                        Console.WriteLine("uniqueStringsid.Count:" + uniqueStringsid.Count);
+                        DebugLogger.Log(DebugCategory.GENERAL, "NovÈ kolo, plnÌm znova uniqueStringsidcopy");
+                        DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
+                        DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsid.Count:" + uniqueStringsid.Count);
 
                         for (var s = 1; s < VM.BIND_SQL_SOUTEZ_STARTPOINTS + 1; s++)
                         {
@@ -507,7 +510,7 @@ namespace WpfApp6.View
                                 int _id = 0;
                                 if (uniqueStringsidcopy.Count > 0)
                                 {
-                                    Console.WriteLine("uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
+                                    DebugLogger.Log(DebugCategory.GENERAL, "uniqueStringsidcopy.Count:" + uniqueStringsidcopy.Count);
                                     //polozka = polozka + 1;
                                     //var random = new Random();
                                     //int index = random.Next(uniqueStringsid.Count);
@@ -566,7 +569,7 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             int posunute_s = 1;
             int posunute_g = 1;
@@ -606,7 +609,7 @@ namespace WpfApp6.View
                                 }
 
 
-                                //MessageBox.Show("zad√°no:" + g);
+                                //MessageBox.Show("zad·no:" + g);
 
                             }
 
@@ -646,7 +649,7 @@ namespace WpfApp6.View
                         }
 
 
-                        //MessageBox.Show("zad√°no:" + g);
+                        //MessageBox.Show("zad·no:" + g);
 
                     }
 
@@ -710,7 +713,7 @@ namespace WpfApp6.View
                         }
 
 
-                        //MessageBox.Show("zad√°no:" + g);
+                        //MessageBox.Show("zad·no:" + g);
 
                     }
 
@@ -745,7 +748,7 @@ namespace WpfApp6.View
         private async void matrix_user_Click(object sender, RoutedEventArgs e)
         {
             System.Windows.Controls.Button selectedbutton = (sender as System.Windows.Controls.Button);
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (matrix_switch_user1 == "")
             {
@@ -756,8 +759,8 @@ namespace WpfApp6.View
 
                 if ((udajetmp[3] != "0") & (enteredtmp == "True"))
                 {
-                    Console.WriteLine("U≈æ m√° v√Ωsledek");
-                    await currentWindow.ShowMessageAsync("Nelze p≈ôesouvat", "Soutƒõ≈æ√≠c√≠ ji≈æ m√° zaps√°n v√Ωsledek! Nelze jej ji≈æ p≈ôesunout");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Uû m· v˝sledek");
+                    await currentWindow.ShowMessageAsync("Nelze p¯esouvat", "SoutÏûÌcÌ jiû m· zaps·n v˝sledek! Nelze jej jiû p¯esunout");
                     matrix_switch_user1 = "";
                     return;
 
@@ -782,8 +785,8 @@ namespace WpfApp6.View
 
                     if ((udajetmp[3] != "0") & (enteredtmp == "True"))
                     {
-                        Console.WriteLine("U≈æ m√° v√Ωsledek");
-                        await currentWindow.ShowMessageAsync("Nelze p≈ôesouvat", "Soutƒõ≈æ√≠c√≠ ji≈æ m√° zaps√°n v√Ωsledek! Nelze jej ji≈æ p≈ôesunout");
+                        DebugLogger.Log(DebugCategory.GENERAL, "Uû m· v˝sledek");
+                        await currentWindow.ShowMessageAsync("Nelze p¯esouvat", "SoutÏûÌcÌ jiû m· zaps·n v˝sledek! Nelze jej jiû p¯esunout");
                         matrix_switch_user2 = "";
                         return;
 
@@ -796,20 +799,20 @@ namespace WpfApp6.View
                     string[] udaje = matrix_switch_user1.Split('_');
                     foreach (var udaj in udaje)
                     {
-                        System.Console.WriteLine($"<{udaj}>");
+                        DebugLogger.Log(DebugCategory.GENERAL, $"<{udaj}>");
                     }
 
 
                     string[] udaje2 = matrix_switch_user2.Split('_');
                     foreach (var udaj in udaje2)
                     {
-                        System.Console.WriteLine($"<{udaj}>");
+                        DebugLogger.Log(DebugCategory.GENERAL, $"<{udaj}>");
                     }
 
                     if (udaje[0] == udaje2[0])
                     {
 
-                        var controller = await currentWindow.ShowProgressAsync("P≈ôesouv√°m", "P≈ôesouv√°m zvolen√© soutƒõ≈æ√≠c√≠");
+                        var controller = await currentWindow.ShowProgressAsync("P¯esouv·m", "P¯esouv·m zvolenÈ soutÏûÌcÌ");
                         await Task.Delay(300);
                         controller.SetProgress(0);
 
@@ -845,19 +848,19 @@ namespace WpfApp6.View
 
                         if ((VM.BIND_SELECTED_ROUND == int.Parse(udaje[0].ToString()) & VM.BIND_SELECTED_GROUP == int.Parse(udaje[1].ToString())) | (VM.BIND_SELECTED_ROUND == int.Parse(udaje2[0].ToString()) & VM.BIND_SELECTED_GROUP == int.Parse(udaje2[1].ToString())))
                         {
-                            Console.WriteLine("je treba p≈ôekreslit LETENOU skupinu");
+                            DebugLogger.Log(DebugCategory.GENERAL, "je treba p¯ekreslit LETENOU skupinu");
                             VM.FUNCTION_SELECTED_ROUND_FLYING_USERS(0, 0);
                         }
                         else
                         {
-                            Console.WriteLine("nep≈ôekreslovat LETENOU");
+                            DebugLogger.Log(DebugCategory.GENERAL, "nep¯ekreslovat LETENOU");
                         }
 
 
 
                         if ((VM.BIND_VIEWED_ROUND == int.Parse(udaje[0].ToString()) & VM.BIND_VIEWED_GROUP == int.Parse(udaje[1].ToString())) | (VM.BIND_VIEWED_ROUND == int.Parse(udaje2[0].ToString()) & VM.BIND_VIEWED_GROUP == int.Parse(udaje2[1].ToString())))
                         {
-                            Console.WriteLine("je treba p≈ôekreslit zobrazenou skupinu");
+                            DebugLogger.Log(DebugCategory.GENERAL, "je treba p¯ekreslit zobrazenou skupinu");
 
 
                             VM.BIND_VIEWED_GROUP = VM.BIND_VIEWED_GROUP;
@@ -872,7 +875,7 @@ namespace WpfApp6.View
                         }
                         else
                         {
-                            Console.WriteLine("nep≈ôekreslovat");
+                            DebugLogger.Log(DebugCategory.GENERAL, "nep¯ekreslovat");
                         }
 
                         controller.SetProgress(1);
@@ -882,7 +885,7 @@ namespace WpfApp6.View
                     }
                     else
                     {
-                        await currentWindow.ShowMessageAsync("Nelze p≈ôesouvat", "Nelze p≈ôesouvat soutƒõ≈æ√≠c√≠ mezi koly!!");
+                        await currentWindow.ShowMessageAsync("Nelze p¯esouvat", "Nelze p¯esouvat soutÏûÌcÌ mezi koly!!");
                         VM.FUNCTION_ROUNDS_LOAD_ROUNDS();
                         matrix_switch_user2 = "";
                         matrix_switch_user1 = "";
@@ -894,7 +897,7 @@ namespace WpfApp6.View
 
 
 
-            Console.WriteLine("matrix_switch {0}  / {1} ", matrix_switch_user1, matrix_switch_user2);
+            DebugLogger.Log(DebugCategory.GENERAL, "matrix_switch {0}  / {1} ", matrix_switch_user1, matrix_switch_user2);
 
 
         }
@@ -903,13 +906,13 @@ namespace WpfApp6.View
         {
             if (draw_print_with_header.IsOn == true)
             {
-                VM.print_matrix("frame_small_info", "data_matrix", "print_matrix", "Rozlosov√°n√≠", "html");
+                VM.print_matrix("frame_small_info", "data_matrix", "print_matrix", "Rozlosov·nÌ", "html");
 
             }
             else
             {
 
-                VM.print_matrix("frame_no_info", "data_matrix", "print_matrix", "Rozlosov√°n√≠", "html");
+                VM.print_matrix("frame_no_info", "data_matrix", "print_matrix", "Rozlosov·nÌ", "html");
 
             }
         }
@@ -921,8 +924,8 @@ namespace WpfApp6.View
 
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutƒõ≈æ√≠c√≠ch k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Generuji karty soutÏûÌcÌch k tisku");
             await Task.Delay(300);
             controller.SetProgress(0);
 
@@ -930,7 +933,7 @@ namespace WpfApp6.View
             string html_main;
             string html_body;
             string html_body_withrightdata;
-            Console.WriteLine("VM.Players.Count" + VM.Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "VM.Players.Count" + VM.Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -943,7 +946,7 @@ namespace WpfApp6.View
          
 
                 //controller.SetProgress(double.Parse(decimal.Divide(i, VM.Players.Count()).ToString()));
-                //Console.WriteLine(decimal.Divide(i, VM.Players.Count()));
+                //DebugLogger.Log(DebugCategory.GENERAL, decimal.Divide(i, VM.Players.Count().ToString()));
                 await Task.Delay(100);
                 string tabulkaletu = "";
 
@@ -1036,8 +1039,8 @@ namespace WpfApp6.View
 
         private async void btn_create_draw_all_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Rozlosovat?", "Opravdu losovat ? Dojde k vymaz√°n√≠ aktu√°ln√≠ho rozlosov√°n√≠ a p≈ô√≠padn√Ωch v√Ωsledk≈Ø", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Rozlosovat?", "Opravdu losovat ? Dojde k vymaz·nÌ aktu·lnÌho rozlosov·nÌ a p¯Ìpadn˝ch v˝sledk˘", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative){
                 object tag = ((FrameworkElement)sender).Tag;
                 create_matrix_all_rounds(tag.ToString());
@@ -1048,8 +1051,8 @@ namespace WpfApp6.View
 
         private async void btn_create_draw_first_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            MessageDialogResult result = await currentWindow.ShowMessageAsync("Rozlosovat?", "Opravdu losovat ? Dojde k vymaz√°n√≠ aktu√°ln√≠ho rozlosov√°n√≠ a p≈ô√≠padn√Ωch v√Ωsledk≈Ø", MessageDialogStyle.AffirmativeAndNegative);
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            MessageDialogResult result = await currentWindow.ShowMessageAsync("Rozlosovat?", "Opravdu losovat ? Dojde k vymaz·nÌ aktu·lnÌho rozlosov·nÌ a p¯Ìpadn˝ch v˝sledk˘", MessageDialogStyle.AffirmativeAndNegative);
             if (result == MessageDialogResult.Affirmative)
             {
                 object tag = ((FrameworkElement)sender).Tag;
@@ -1071,7 +1074,7 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             int kolikrattamje = 0;
             bool bylachyba = false;
@@ -1088,7 +1091,7 @@ namespace WpfApp6.View
                     if (kolikrattamje != 1)
                     {
                         bylachyba = true;
-                        var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " je v kole " + x + " : " + kolikrattamje + "kr√°t");
+                        var controllerx = await currentWindow.ShowMessageAsync("Kontrola", "ERRR: " + VM.Players[i].LASTNAME + " je v kole " + x + " : " + kolikrattamje + "kr·t");
                     }
 
 
@@ -1101,11 +1104,11 @@ namespace WpfApp6.View
 
             if (bylachyba is true)
             {
-                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Kontrola dokonƒçena. Chyby v rozlosov√°n√≠ byly vyps√°ny");
+                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Kontrola dokonËena. Chyby v rozlosov·nÌ byly vyps·ny");
             }
             else
             {
-                var controller = await currentWindow.ShowMessageAsync("Kontrola", "V≈°e v po≈ô√°dku a bez chyb :)");
+                var controller = await currentWindow.ShowMessageAsync("Kontrola", "Vöe v po¯·dku a bez chyb :)");
             }
         }
 
@@ -1120,7 +1123,7 @@ namespace WpfApp6.View
 
             List<string> results = VM.SQL_READSOUTEZDATA_RETURNARR(sql, columnNames);
 
-            // Ulo≈æen√≠ v√Ωsledk≈Ø do souboru
+            // UloûenÌ v˝sledk˘ do souboru
             string filePath = "matrix.txt";
             SaveResultsToFile(results, filePath);
         }
@@ -1142,7 +1145,7 @@ namespace WpfApp6.View
             string sql = "SELECT m1.user as User1, m2.user as User2, COUNT(*) as CommonFlights FROM Matrix m1 JOIN Matrix m2 ON m1.rnd = m2.rnd AND m1.grp = m2.grp AND m1.user != m2.user GROUP BY m1.user, m2.user ORDER BY CommonFlights DESC;";
             DataTable result = ConvertStringToDataTable(VM.SQL_READSOUTEZDATA(sql,""));
 
-            // Vytvo≈ôen√≠ seznamu v≈°ech unik√°tn√≠ch u≈æivatel≈Ø
+            // Vytvo¯enÌ seznamu vöech unik·tnÌch uûivatel˘
             HashSet<int> users = new HashSet<int>();
             foreach (DataRow row in result.Rows)
             {
@@ -1150,7 +1153,7 @@ namespace WpfApp6.View
                 users.Add((int)row["User2"]);
             }
 
-            // Vytvo≈ôen√≠ matice u≈æivatel≈Ø
+            // Vytvo¯enÌ matice uûivatel˘
             DataTable matrix = new DataTable();
             foreach (int user in users)
             {
@@ -1168,7 +1171,7 @@ namespace WpfApp6.View
                 matrix.Rows.Add(newRow);
             }
 
-            // Vyplnƒõn√≠ matice hodnotami
+            // VyplnÏnÌ matice hodnotami
             foreach (DataRow row in result.Rows)
             {
                 int user1 = (int)row["User1"];
@@ -1179,7 +1182,7 @@ namespace WpfApp6.View
                 matrix.Rows[user2][user1.ToString()] = commonFlights;
             }
 
-            // Ulo≈æen√≠ matice do textov√©ho souboru
+            // UloûenÌ matice do textovÈho souboru
             SaveMatrixToFile(matrix, "matrix.txt");
         }
 
@@ -1187,11 +1190,11 @@ namespace WpfApp6.View
         {
             StringBuilder sb = new StringBuilder();
 
-            // P≈ôid√°n√≠ n√°zv≈Ø sloupc≈Ø
+            // P¯id·nÌ n·zv˘ sloupc˘
             IEnumerable<string> columnNames = matrix.Columns.OfType<DataColumn>().Select(column => column.ColumnName);
             sb.AppendLine(string.Join(",", columnNames));
 
-            // P≈ôid√°n√≠ dat ≈ô√°dk≈Ø
+            // P¯id·nÌ dat ¯·dk˘
             foreach (DataRow row in matrix.Rows)
             {
                 IEnumerable<string> fields = row.ItemArray.Select(field => field.ToString());
@@ -1207,7 +1210,7 @@ namespace WpfApp6.View
         private DataTable ConvertStringToDataTable(string data)
         {
             DataTable dt = new DataTable();
-            // P≈ôedpokl√°d√°me, ≈æe prvn√≠ ≈ô√°dek obsahuje hlaviƒçky sloupc≈Ø
+            // P¯edpokl·d·me, ûe prvnÌ ¯·dek obsahuje hlaviËky sloupc˘
             string[] lines = data.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
             string[] headers = lines[0].Split(',');
 

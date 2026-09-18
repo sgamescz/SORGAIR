@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using WpfApp6.Model;
@@ -7,10 +7,11 @@ using MahApps.Metro.Controls;
 
 
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro SecondView.xaml
+    /// InterakËnÌ logika pro SecondView.xaml
     /// </summary>
     public partial class Teams : UserControl
     {
@@ -70,8 +71,8 @@ namespace WpfApp6.View
 
             int tmp_what_is_selected = teamlist.SelectedIndex;
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var result = await currentWindow.ShowInputAsync("N√°zev t√Ωmu", "Zadejte n√°zev t√Ωmu", new MetroDialogSettings() { DefaultText = teams_teamname.Title});
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var result = await currentWindow.ShowInputAsync("N·zev t˝mu", "Zadejte n·zev t˝mu", new MetroDialogSettings() { DefaultText = teams_teamname.Title});
             if (result == null)
                 return;
             VM.FUNCTION_team_rename(result, VM.Teams[teamlist.SelectedIndex].ID);
@@ -91,8 +92,8 @@ namespace WpfApp6.View
          
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var result = await currentWindow.ShowInputAsync("N√°zev nov√©ho t√Ωmu", "Zadejte n√°zev nov√©ho t√Ωmu", new MetroDialogSettings() { DefaultText = "Nov√Ω t√Ωm"});
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var result = await currentWindow.ShowInputAsync("N·zev novÈho t˝mu", "Zadejte n·zev novÈho t˝mu", new MetroDialogSettings() { DefaultText = "Nov˝ t˝m"});
             if (result == null)
                 return;
             VM.FUNCTION_team_create(result);
@@ -117,7 +118,7 @@ namespace WpfApp6.View
 
         private void move_from_team(object sender, RoutedEventArgs e)
         {
-            Console.WriteLine("REMOVE");
+            DebugLogger.Log(DebugCategory.GENERAL, "REMOVE");
             if (usersINteam.SelectedIndex >= 0 & teamlist.SelectedIndex >= 0)
             {
 
@@ -134,8 +135,8 @@ namespace WpfApp6.View
         {
 
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var result = await currentWindow.ShowMessageAsync("Smaz√°n√≠ t√Ωmu", "Opravdu smazat zvolen√Ω t√Ωm", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow  = false, AnimateHide=false  });
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var result = await currentWindow.ShowMessageAsync("Smaz·nÌ t˝mu", "Opravdu smazat zvolen˝ t˝m", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow  = false, AnimateHide=false  });
             if (result == null)
                 return;
             if (result == MessageDialogResult.Affirmative)

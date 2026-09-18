@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,10 +13,11 @@ using System.Reflection;
 
 
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro RozvrhView.xaml
+    /// InterakËnÌ logika pro RozvrhView.xaml
     /// </summary>
     public partial class Results : UserControl
     {
@@ -42,8 +43,8 @@ namespace WpfApp6.View
 
         private async void udelej_zobrazeni_vysledku()
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poƒç√≠t√°m, t≈ô√≠d√≠m...");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "Sestavuji, poËÌt·m, t¯ÌdÌm...");
             controller.SetProgress(0);
             await Task.Delay(300);
             controller.SetProgress(0.5);
@@ -136,8 +137,8 @@ namespace WpfApp6.View
 
         private async void results_move_to_final_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var result = await currentWindow.ShowMessageAsync("Postoupit do fin√°le?", "Opravdu postoupit zobrazen√© soutƒõ≈æ√≠c√≠ do fin√°lov√Ωch kol?", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true});
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var result = await currentWindow.ShowMessageAsync("Postoupit do fin·le?", "Opravdu postoupit zobrazenÈ soutÏûÌcÌ do fin·lov˝ch kol?", MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings() { AnimateShow = true, AnimateHide = true});
             if (result == null)
                 return;
             if (result == MessageDialogResult.Affirmative)
@@ -162,7 +163,7 @@ namespace WpfApp6.View
                 if (tagbutton.IsOn == true)
                 {
                     dataGrid_clasic_results.Columns[index].Visibility = Visibility.Visible;
-                    // P≈ô√≠klad aktualizace viditelnosti sloupce v hlavn√≠m oknƒõ
+                    // P¯Ìklad aktualizace viditelnosti sloupce v hlavnÌm oknÏ
                     VM.SetColumnVisibility(index, Visibility.Visible);
 
                 }
@@ -178,8 +179,8 @@ namespace WpfApp6.View
         private async void print_baseresults_btn_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "P≈ôipravuji v√Ωsledky k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "P¯ipravuji v˝sledky k tisku");
             controller.SetProgress(0.1);
             await Task.Delay(300);
 
@@ -242,7 +243,7 @@ namespace WpfApp6.View
             if (20 <= VM.BIND_ROUNDS_IN_RESULTS) { visibility[25] = "True"; } else { visibility[25] = "False"; }
 
 
-            VM.print_basicresults("frame_small_info", "data_empty", "print_basic_resuls", "Z√°kladn√≠ v√Ωsledky", "html", visibility);
+            VM.print_basicresults("frame_small_info", "data_empty", "print_basic_resuls", "Z·kladnÌ v˝sledky", "html", visibility);
 
 
             controller.SetProgress(0.7);
@@ -283,7 +284,7 @@ namespace WpfApp6.View
 
             }
 
-            Console.WriteLine("skrtacky zapsany");
+            DebugLogger.Log(DebugCategory.GENERAL, "skrtacky zapsany");
             udelej_zobrazeni_vysledku();
 
         }
@@ -291,8 +292,8 @@ namespace WpfApp6.View
         private async void print_baseresultsbygrp_btn_Click(object sender, RoutedEventArgs e)
         {
 
-            var currentWindow = this.TryFindParent<MetroWindow>();
-            var controller = await currentWindow.ShowProgressAsync("Generuji", "P≈ôipravuji v√Ωsledky k tisku");
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
+            var controller = await currentWindow.ShowProgressAsync("Generuji", "P¯ipravuji v˝sledky k tisku");
             controller.SetProgress(0.1);
             await Task.Delay(300);
 
@@ -355,7 +356,7 @@ namespace WpfApp6.View
             if (20 == VM.BIND_ROUNDS_IN_RESULTS) { visibility[25] = "True"; } else { visibility[25] = "False"; }
 
 
-            VM.print_basicresultsbygrp("frame_small_info", "data_empty", "print_grp_resuls", "GRP v√Ωsledky", "html", visibility);
+            VM.print_basicresultsbygrp("frame_small_info", "data_empty", "print_grp_resuls", "GRP v˝sledky", "html", visibility);
 
 
             controller.SetProgress(0.7);
@@ -381,8 +382,8 @@ namespace WpfApp6.View
             }
             else
             {
-                _existingExresWindow.Activate();  // P≈ôivede okno do pop≈ôed√≠, pokud ji≈æ existuje
-                                                  // Zde m≈Ø≈æete tak√© aktualizovat data nebo UI
+                _existingExresWindow.Activate();  // P¯ivede okno do pop¯edÌ, pokud jiû existuje
+                                                  // Zde m˘ûete takÈ aktualizovat data nebo UI
                 _existingExresWindow.upravitdatagrid();
             }
         }

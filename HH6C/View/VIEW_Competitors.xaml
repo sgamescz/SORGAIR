@@ -560,7 +560,7 @@
                 AreAnimationsEnabled="True"
                 Header="Přidání nového soutěžícího"
                 IsModal="False"
-                IsOpen="True"
+                IsOpen="False"
                 Position="Right"
                 Theme="Adapt">
 

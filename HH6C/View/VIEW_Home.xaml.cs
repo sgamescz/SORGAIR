@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,36 +16,57 @@ using SORGAIR.Properties.Lang;
 using ControlzEx.Theming;
 using System.Windows.Media;
 
+using WpfApp6.Helper;
 namespace WpfApp6.View
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro FirstView.xaml
+    /// InterakËnÌ logika pro FirstView.xaml
     /// </summary>
     public partial class Uvod : UserControl
     {
 
         private MODEL_ViewModel VM => this.DataContext as MODEL_ViewModel;
+        private bool _homeNewsLoaded = false;
 //        ViewModel XX = new ViewModel(DialogCoordinator.Instance);
 
         public Uvod()
         {
 
             InitializeComponent();
+            Loaded += Uvod_Loaded;
             //DataContext = VM ;
+        }
+
+        private void Uvod_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_homeNewsLoaded || VM == null)
+            {
+                return;
+            }
+
+            _homeNewsLoaded = true;
+
+            if (VM.BINDING_IS_INTERNET is true)
+            {
+                VM.BIND_VERZE_SORGU_LAST = Lang.checking;
+                VM.BIND_NEWS_COUNT_ACTUAL = Lang.checking;
+                VM.BIND_NEWS_COUNT_NEXT = Lang.checking;
+                download_news(sender, e);
+            }
         }
 
         
 
         private async void Button_Click_1(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
             var controller = await currentWindow.ShowProgressAsync(SORGAIR.Properties.Lang.Lang.home_load_caption, SORGAIR.Properties.Lang.Lang.home_load_caption);
 
             controller.SetProgress(0.1);
             controller.SetMessage(string.Format(SORGAIR.Properties.Lang.Lang.home_load_database));
             await Task.Delay(500);
 
-            Console.WriteLine(VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME);
+            DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME);
             VM.SQL_OPENCONNECTION(VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME);
 
 
@@ -82,10 +103,11 @@ namespace WpfApp6.View
             await Task.Delay(10);
 
             VM.FUNCTION_LOAD_DEFAULT_ROUNDSANDGROUPS();
-            //VM.BIND_VYBRANEKOLOMENU = "Vybran√© kolo: 1/4";
+            //VM.BIND_VYBRANEKOLOMENU = "VybranÈ kolo: 1/4";
             VM.BIND_TYPEOFCLOCK = "PRE_MAIN";
             VM.clock_MAIN_create ();
             VM.clock_PREP_create();
+            VM.clock_ROUND_BREAK_create();
             VM.clock_FINAL_MAIN_create();
             VM.clock_FINAL_PREP_create();
             controller.SetProgress(1);
@@ -120,25 +142,16 @@ namespace WpfApp6.View
 
             Thread.Sleep(2000);
             string remoteUrl = "http://sorgair.com/api/version.php";
-            HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
-            HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-            HttpWebRequest.DefaultCachePolicy = policy;
-
-            httpRequest.CachePolicy = policy;
-            WebResponse response = httpRequest.GetResponse();
-            StreamReader reader = new StreamReader(response.GetResponseStream());
-            string result = reader.ReadToEnd();
-            Console.WriteLine(result);
-
-
+            string result = VM.GetHttpString(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, result?.ToString() ?? "(no response)");
             this.Invoke(() => VM.BIND_VERZE_SORGU_LAST = result);
             string major = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Major.ToString().PadLeft(2, '0');
             string minor = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Minor.ToString().PadLeft(2, '0');
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine();
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "");
 
            
 
@@ -153,25 +166,16 @@ namespace WpfApp6.View
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
 
             string tmp_verze = major + minor + build + revision;
 
             string remoteUrl = "http://sorgair.com/api/news.php?version=" + tmp_verze + "&type=newest_than_actual";
-            Console.WriteLine(remoteUrl);
-            HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
-            HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-            HttpWebRequest.DefaultCachePolicy = policy;
-
-            httpRequest.CachePolicy = policy;
-            WebResponse response = httpRequest.GetResponse();
-            StreamReader reader = new StreamReader(response.GetResponseStream());
-            string result = reader.ReadToEnd();
-            Console.WriteLine(result);
-
-
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
+            string result = VM.GetHttpString(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, result?.ToString() ?? "(no response)");
             this.Invoke(() => VM.BIND_NEWS_COUNT_NEXT = result);
 
         }
@@ -186,24 +190,15 @@ namespace WpfApp6.View
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
 
             string tmp_verze = major + minor + build + revision;
-            string remoteUrl = "http://sorgair.com/api/news.php?version=" + tmp_verze +"&type=actual_and_older";
-            Console.WriteLine(remoteUrl);
-            HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
-            HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-            HttpWebRequest.DefaultCachePolicy = policy;
-
-            httpRequest.CachePolicy = policy;
-            WebResponse response = httpRequest.GetResponse();
-            StreamReader reader = new StreamReader(response.GetResponseStream());
-            string result = reader.ReadToEnd();
-            Console.WriteLine(result);
-
-
+            string remoteUrl = "http://sorgair.com/api/news.php?version=" + tmp_verze + "&type=actual_and_older";
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
+            string result = VM.GetHttpString(remoteUrl);
+            DebugLogger.Log(DebugCategory.GENERAL, result?.ToString() ?? "(no response)");
             this.Invoke(() => VM.BIND_NEWS_COUNT_ACTUAL = result);
 
         }
@@ -248,7 +243,7 @@ namespace WpfApp6.View
 
             string content = (sender as Tile).Tag.ToString();
             string[] TAGY = content.Split('|');
-            Console.WriteLine(TAGY.Length);
+            DebugLogger.Log(DebugCategory.GENERAL, TAGY.Length.ToString());
             int a = TAGY.Length / 3;
 
             for (int i = 0; i < a; i++)
@@ -261,7 +256,7 @@ namespace WpfApp6.View
                 if (TAGY[(i * 3) + 2] == "BIND_NEWCONTEST_DATE") { vyplnenyinput = VM.BIND_NEWCONTEST_DATE; }
                 if (TAGY[(i * 3) + 2] == "BIND_NEWCONTEST_COUNTRY") { vyplnenyinput = VM.BIND_NEWCONTEST_COUNTRY; }
 
-                var currentWindow = this.TryFindParent<MetroWindow>();
+                var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
                 var result = await currentWindow.ShowInputAsync(TAGY[(i * 3)], TAGY[(i * 3) + 1], new MetroDialogSettings() { DefaultText = vyplnenyinput });
                 if (result == null)
                     return;
@@ -329,7 +324,7 @@ namespace WpfApp6.View
 
         private async void Button_Click_4(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
 
             if (VM.BIND_NEWCONTEST_NAME == Lang.enter_contest_name || VM.BIND_NEWCONTEST_LOCATION == Lang.enter_contest_location || VM.BIND_NEWCONTEST_CATEGORY == "---")
             {
@@ -342,11 +337,11 @@ namespace WpfApp6.View
 
 
             string newdbname = RemoveDiacritics(RemoveDiacritics(VM.BIND_NEWCONTEST_NAME) + "_" + DateTime.Now.ToString("yyyy_MM_dd") + "_" + VM.BIND_NEWCONTEST_CATEGORY).ToLower();
-            Console.WriteLine("newdbname:" + newdbname);
+            DebugLogger.Log(DebugCategory.GENERAL, "newdbname:" + newdbname);
 
             for (int x = 0; x < VM.MODEL_CONTESTS_FILES.Count; x++)
             {
-                Console.WriteLine("VM.MODEL_CONTESTS_FILES[x].FILENAME:" + VM.MODEL_CONTESTS_FILES[x].FILENAME);
+                DebugLogger.Log(DebugCategory.GENERAL, "VM.MODEL_CONTESTS_FILES[x].FILENAME:" + VM.MODEL_CONTESTS_FILES[x].FILENAME);
                 if (newdbname == VM.MODEL_CONTESTS_FILES[x].FILENAME)
                 {
                     await currentWindow.ShowMessageAsync(SORGAIR.Properties.Lang.Lang.home_wrongname, SORGAIR.Properties.Lang.Lang.home_thisnamealreadyexist);
@@ -471,11 +466,11 @@ namespace WpfApp6.View
 
         private async void newcontestdelete_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = this.TryFindParent<MetroWindow>();
+            var currentWindow = MahApps.Metro.Controls.TreeHelper.TryFindParent<MetroWindow>(this);
             if (competitionlist.SelectedIndex >= 0)
             {
-                Console.WriteLine(VM.BIND_SQL_SOUTEZ_DBFILE);
-                Console.WriteLine(VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME);
+                DebugLogger.Log(DebugCategory.GENERAL, VM.BIND_SQL_SOUTEZ_DBFILE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME);
 
                 if (VM.BIND_SQL_SOUTEZ_DBFILE== VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].FILENAME)
                 {
@@ -486,11 +481,11 @@ namespace WpfApp6.View
                     MessageDialogResult result = await currentWindow.ShowMessageAsync(SORGAIR.Properties.Lang.Lang.home_contest_deleting_title, SORGAIR.Properties.Lang.Lang.home_contest_deleting_question + " : " + VM.MODEL_CONTESTS_FILES[competitionlist.SelectedIndex].NAME + "?", MessageDialogStyle.AffirmativeAndNegative);
                     if (result == MessageDialogResult.Negative)
                     {
-                        Console.WriteLine("No");
+                        DebugLogger.Log(DebugCategory.GENERAL, "No");
                     }
                     else
                     {
-                        Console.WriteLine("yes");
+                        DebugLogger.Log(DebugCategory.GENERAL, "yes");
 
                         string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
                         var directory = System.IO.Path.GetDirectoryName(path);
@@ -501,7 +496,7 @@ namespace WpfApp6.View
                         }
                         catch (Exception err)
                         {
-                            Console.WriteLine(err.Message);
+                            DebugLogger.Log(DebugCategory.GENERAL, err.Message.ToString());
                         }
 
 
@@ -585,7 +580,7 @@ namespace WpfApp6.View
 
 
             string newdbname = RemoveDiacritics(RemoveDiacritics(VM.BIND_NEWCONTEST_NAME_ONLINE) + "_" + DateTime.Now.ToString("yyyy_MM_dd") + "_" + VM.BIND_NEWCONTEST_CATEGORY_ONLINE).ToLower();
-            Console.WriteLine("newdbname:" + newdbname);
+            DebugLogger.Log(DebugCategory.GENERAL, "newdbname:" + newdbname);
 
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
@@ -644,6 +639,7 @@ namespace WpfApp6.View
             VM.SQL_SAVESOUTEZDATA("update contest set value='" + VM.BIND_NEWCONTEST_ID_ONLINE+ "' where item='sorgaircalendarcontestid';");
             VM.SQL_SAVESOUTEZDATA("update contest set value='125478' where item='Matrix_score_final';");
             VM.SQL_SAVESOUTEZDATA("update contest set value='125478' where item='Matrix_score';");
+            VM.SQL_SAVESOUTEZDATA("insert into contest (item, value) values ('Startpointsreserve', '0');");
 
 
 
@@ -653,21 +649,14 @@ namespace WpfApp6.View
 
 
             string remoteUrl = "http://api.sorgair.com/api_contestdetail_new.php?id=" + VM.BIND_NEWCONTEST_ID_ONLINE;
-            HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
-            HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-            HttpWebRequest.DefaultCachePolicy = policy;
-
-            httpRequest.CachePolicy = policy;
-            WebResponse response = httpRequest.GetResponse();
-            StreamReader reader = new StreamReader(response.GetResponseStream());
-            string result = reader.ReadToEnd();
+            string result = VM.GetHttpString(remoteUrl);
 
 
             String[] spearator = { "<br>" };
             String[] strlist = result.Split(spearator, 100, StringSplitOptions.None);
             foreach (String soutezici in strlist)
             {
-                Console.WriteLine(soutezici);
+                DebugLogger.Log(DebugCategory.GENERAL, soutezici.ToString());
 
                 String[] spearator_sub = { "|" };
 

@@ -1,4 +1,4 @@
-Ôªøusing System.Net.Cache;
+using System.Net.Cache;
 using System.Net;
 using System;
 using System.Collections.Generic;
@@ -16,12 +16,14 @@ using System.Threading;
 using System.Globalization;
 using System.IO;
 using Microsoft.Win32;
+using WpfApp6.Helper;
+using WpfApp6.Helper;
 
 
 namespace SORGAIR
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro Print.xaml
+    /// InterakËnÌ logika pro Print.xaml
     /// </summary>
     public partial class News : MetroWindow
     {
@@ -48,8 +50,8 @@ namespace SORGAIR
 
             await VM.SQL_OPENCONNECTION("SORG");
             VM.typpozadi = VM.SQL_READSORGDATA("select hodnota from nastaveni where polozka='pozadi'", "");
-            Console.WriteLine(VM.typpozadi);
-            Console.WriteLine("xx");
+            DebugLogger.Log(DebugCategory.GENERAL, VM.typpozadi);
+            DebugLogger.Log(DebugCategory.GENERAL, "xx");
             VM.SQL_CLOSECONNECTION("SORG");
 
 
@@ -59,17 +61,17 @@ namespace SORGAIR
             string build = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Build.ToString().PadLeft(2, '0');
             string revision = System.Reflection.Assembly.GetEntryAssembly().GetName().Version.Revision.ToString().PadLeft(2, '0');
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine(major + "." + minor + "." + build + "." + revision);
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, major + "." + minor + "." + build + "." + revision);
 
             string tmp_verze = major +  minor + build + revision;
 
-            Console.WriteLine("http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=newest_than_actual");
+            DebugLogger.Log(DebugCategory.GENERAL, "http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=newest_than_actual");
             test.Navigate("http://sorgair.com/api/news_show.php?version=" + tmp_verze + "&background=" + VM.typpozadi + "&type=newest_than_actual");
 
 
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
-            Console.WriteLine();
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "");
             string remoteUrl = "http://sorgair.com/api/version.php";
             HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
             HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
@@ -83,12 +85,12 @@ namespace SORGAIR
             if (result != major + "." + minor + "." + build + "." + revision)
             {
                 downloadbutton.IsEnabled = true;
-                Console.WriteLine("true");
+                DebugLogger.Log(DebugCategory.GENERAL, "true");
             }
             else
             {
                 downloadbutton.IsEnabled = false;
-                Console.WriteLine("false");
+                DebugLogger.Log(DebugCategory.GENERAL, "false");
             }
 
 
@@ -139,7 +141,7 @@ namespace SORGAIR
                 return;
             }
 
-            MessageBox.Show("Sta≈æeno. Nyn√≠ se vypnu, a provedu aktualizaci", "Hotovo", MessageBoxButton.OK);
+            MessageBox.Show("Staûeno. NynÌ se vypnu, a provedu aktualizaci", "Hotovo", MessageBoxButton.OK);
             System.Diagnostics.Process.Start("_autoupdate\\autoupdate.exe");
             System.Environment.Exit(0);
 

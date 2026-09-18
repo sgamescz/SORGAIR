@@ -1,4 +1,4 @@
-Ôªøusing System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -20,13 +20,14 @@ using System.Threading.Tasks;
 using System.Threading;
 using GalaSoft.MvvmLight.Messaging;
 using System.Windows;
+using WpfApp6.Helper;
 
 
 
 namespace WpfApp6.Model
 {
     /// <summary>
-    /// Interakƒçn√≠ logika pro MainWindow.xaml
+    /// InterakËnÌ logika pro MainWindow.xaml
     /// </summary>
     /// 
 
@@ -173,6 +174,7 @@ namespace WpfApp6.Model
         System.Windows.Threading.DispatcherTimer MAIN_DYNAMIC_ROUNDGROUP_FINAL_NEXT_TIMER = new System.Windows.Threading.DispatcherTimer();
         System.Windows.Threading.DispatcherTimer MAIN_DYNAMIC_COMPETITORS_FINAL_NEXT_TIMER = new System.Windows.Threading.DispatcherTimer();
 
+        System.Windows.Threading.DispatcherTimer ROUND_BREAK_TIMER = new System.Windows.Threading.DispatcherTimer();
 
         System.Diagnostics.Stopwatch timer_main = new System.Diagnostics.Stopwatch();
         System.Diagnostics.Stopwatch timer_prep = new System.Diagnostics.Stopwatch();
@@ -189,6 +191,10 @@ namespace WpfApp6.Model
         System.Diagnostics.Stopwatch timer_dynamic_roundgroup_FINAL_next = new System.Diagnostics.Stopwatch();
         System.Diagnostics.Stopwatch timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL = new System.Diagnostics.Stopwatch();
         System.Diagnostics.Stopwatch timer_DYNAMIC_COMPETITORS_FINAL_NEXT = new System.Diagnostics.Stopwatch();
+
+        System.Diagnostics.Stopwatch timer_round_break = new System.Diagnostics.Stopwatch();
+        private int _round_break_time_seconds = 0;
+        private bool _is_round_break_active = false;
 
         public string[] barva = new string[] { "Red", "Green", "Blue", "Purple", "Orange", "Lime", "Emerald", "Teal", "Cyan", "Cobalt", "Indigo", "Violet", "Pink", "Magenta", "Crimson", "Amber", "Yellow", "Brown", "Olive", "Steel", "Mauve", "Taupe", "Sienna" };
         public string[] pozadi = new string[] { "Light", "Dark" };
@@ -245,7 +251,7 @@ namespace WpfApp6.Model
         public int BIND_SQL_SOUTEZ_ROUNDS_value = 100;
         public int BIND_SQL_SOUTEZ_GROUPS_value = 100;
         public int BIND_SQL_SOUTEZ_STARTPOINTS_value = 2;
-        public int BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE_value = 2 ;
+        public int BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE_value = 0 ;
         public int BIND_SQL_SOUTEZ_DELETES_value;
         public int BIND_SQL_SOUTEZ_ROUNDSFINALE_value;
         public int BIND_SQL_SOUTEZ_STARTPOINTSFINALE_value;
@@ -253,6 +259,8 @@ namespace WpfApp6.Model
         public string BIND_POCETSOUTEZICICHMENU_value = "0";
         public int BIND_POCETSOUTEZICICH_value = 0;
         public string BIND_CONTESTBEGIN_value;
+        public string BIND_ROUND_BREAK_TIME_value;
+        public bool BIND_CLOCK_COUNTDOWN_MODE_value;
         public bool BIND_USEAUDIO_value;
         public bool BIND_SQL_SOUTEZ_ENTRYSTYLE_value;
         public bool BIND_SQL_SOUTEZ_ENTRYSTYLEPOINTSORLENGHT_value;
@@ -271,7 +279,7 @@ namespace WpfApp6.Model
         public bool BIND_SQL_AUDIO_COMPNUMBERS_PREP_value;
         public bool BIND_SQL_AUDIO_RNDGRPFLIGHT_value;
         public bool BIND_SQL_AUDIO_RNDGRPPREP_value;
-        public string BIND_SORGNEWS_value = "V√≠tejte v nov√© verzi SORG AIR pro rok 2020. Aktu√°ln√≠ novinky jsou blabla a tak d√°le a tak dale nƒõjak√Ω text z netu";
+        public string BIND_SORGNEWS_value = "VÌtejte v novÈ verzi SORG AIR pro rok 2020. Aktu·lnÌ novinky jsou blabla a tak d·le a tak dale nÏjak˝ text z netu";
         public float BIND_LETOVYCAS_value = 0;
         public float BIND_FINAL_LETOVYCAS_value = 0;
 
@@ -306,8 +314,8 @@ namespace WpfApp6.Model
         public int BIND_SELECTED_GROUP_DECS_value;
 
 
-        public int BIND_VIEWED_ROUND_value;
-        public int BIND_VIEWED_GROUP_value;
+        public int BIND_VIEWED_ROUND_value = 1;
+        public int BIND_VIEWED_GROUP_value = 1;
 
 
         public bool BIND_SQL_AUTO_USEPREPTIME_value;
@@ -419,12 +427,12 @@ namespace WpfApp6.Model
         public int BINDING_selectedmenuindex
         {
             get {
-                Console.WriteLine("GETBINDING_selectedmenuindex" + _BINDING_selectedmenuindex);
+                DebugLogger.Log(DebugCategory.GENERAL, "GETBINDING_selectedmenuindex" + _BINDING_selectedmenuindex);
                 return _BINDING_selectedmenuindex;
             }
             set {
                 _BINDING_selectedmenuindex = value;
-                Console.WriteLine("SETBINDING_selectedmenuindex" + value);
+                DebugLogger.Log(DebugCategory.GENERAL, "SETBINDING_selectedmenuindex" + value);
                 OnPropertyChanged("BINDING_selectedmenuindex");
             }
 
@@ -617,7 +625,14 @@ namespace WpfApp6.Model
         public string BIND_TYPEOFCLOCK
         {
             get { return _BIND_TYPEOFCLOCK; }
-            set { _BIND_TYPEOFCLOCK = value; OnPropertyChanged("BIND_TYPEOFCLOCK"); Console.WriteLine("BIND_TYPEOFCLOCK" + value); }
+            set { 
+                _BIND_TYPEOFCLOCK = value; 
+                OnPropertyChanged("BIND_TYPEOFCLOCK"); 
+                DebugLogger.Log(DebugCategory.TIMER, "BIND_TYPEOFCLOCK: " + value); 
+
+                // Aktualizovat zobrazenÌ R/G textu podle typu ËasovaËe
+                FUNCTION_UPDATE_RG_TEXT_VISIBILITY();
+            }
         }
 
 
@@ -625,7 +640,7 @@ namespace WpfApp6.Model
         {
             try
             {
-                // Zav≈ôen√≠ p≈ôedchoz√≠ho portu, pokud existuje
+                // Zav¯enÌ p¯edchozÌho portu, pokud existuje
                 if (_RPI_serialPort != null && _RPI_serialPort.IsOpen)
                 {
                     _RPI_serialPort.Close();
@@ -647,15 +662,15 @@ namespace WpfApp6.Model
 
                 if (!_RPI_serialPort.IsOpen)
                 {
-                    Console.WriteLine($"Nepoda≈ôilo se otev≈ô√≠t s√©riov√Ω port {serialport}");
-                    MessageBox.Show($"Nepoda≈ôilo se otev≈ô√≠t s√©riov√Ω port {serialport}", 
-                        "Chyba p≈ôipojen√≠", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    DebugLogger.Log(DebugCategory.GENERAL, $"Nepoda¯ilo se otev¯Ìt sÈriov˝ port {serialport}");
+                    MessageBox.Show($"Nepoda¯ilo se otev¯Ìt sÈriov˝ port {serialport}", 
+                        "Chyba p¯ipojenÌ", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                Console.WriteLine($"S√©riov√Ω port {serialport} byl √∫spƒõ≈°nƒõ otev≈ôen");
+                DebugLogger.Log(DebugCategory.GENERAL, $"SÈriov˝ port {serialport} byl ˙spÏönÏ otev¯en");
 
-                // Testovac√≠ komunikace s HW
+                // TestovacÌ komunikace s HW
                 await Task.Delay(100);
                 _serialPortWrite("ATI", true);
                 await Task.Delay(100);
@@ -668,26 +683,26 @@ namespace WpfApp6.Model
             }
             catch (UnauthorizedAccessException uaEx)
             {
-                Console.WriteLine($"P≈ô√≠stup k portu {serialport} byl odep≈ôen: {uaEx.Message}");
-                MessageBox.Show($"Port {serialport} je ji≈æ pou≈æ√≠v√°n jinou aplikac√≠ nebo nem√°te opr√°vnƒõn√≠ k p≈ô√≠stupu.", 
-                    "Chyba p≈ô√≠stupu", MessageBoxButton.OK, MessageBoxImage.Error);
+                DebugLogger.Log(DebugCategory.GENERAL, $"P¯Ìstup k portu {serialport} byl odep¯en: {uaEx.Message}");
+                MessageBox.Show($"Port {serialport} je jiû pouûÌv·n jinou aplikacÌ nebo nem·te opr·vnÏnÌ k p¯Ìstupu.", 
+                    "Chyba p¯Ìstupu", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (ArgumentException argEx)
             {
-                Console.WriteLine($"Neplatn√Ω n√°zev portu {serialport}: {argEx.Message}");
-                MessageBox.Show($"Neplatn√Ω n√°zev s√©riov√©ho portu: {serialport}", 
+                DebugLogger.Log(DebugCategory.GENERAL, $"Neplatn˝ n·zev portu {serialport}: {argEx.Message}");
+                MessageBox.Show($"Neplatn˝ n·zev sÈriovÈho portu: {serialport}", 
                     "Chyba portu", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (IOException ioEx)
             {
-                Console.WriteLine($"Chyba I/O p≈ôi otev√≠r√°n√≠ portu {serialport}: {ioEx.Message}");
-                MessageBox.Show($"Port {serialport} nebyl nalezen nebo je nedostupn√Ω.", 
+                DebugLogger.Log(DebugCategory.GENERAL, $"Chyba I/O p¯i otevÌr·nÌ portu {serialport}: {ioEx.Message}");
+                MessageBox.Show($"Port {serialport} nebyl nalezen nebo je nedostupn˝.", 
                     "Chyba I/O", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Chyba p≈ôi p≈ôipojov√°n√≠ k s√©riov√©mu portu {serialport}: {ex.Message}");
-                MessageBox.Show($"Nepoda≈ôilo se p≈ôipojit k portu {serialport}:\n{ex.Message}", 
+                DebugLogger.Log(DebugCategory.GENERAL, $"Chyba p¯i p¯ipojov·nÌ k sÈriovÈmu portu {serialport}: {ex.Message}");
+                MessageBox.Show($"Nepoda¯ilo se p¯ipojit k portu {serialport}:\n{ex.Message}", 
                     "Chyba", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -696,10 +711,10 @@ namespace WpfApp6.Model
         private async void DataReceivedHandler(object sender,SerialDataReceivedEventArgs e)
         {
             SerialPort sp = (SerialPort)sender;
-            Console.WriteLine(sp.BytesToRead + "bytes to read");
+            DebugLogger.Log(DebugCategory.GENERAL, sp.BytesToRead + "bytes to read");
             while (sp.BytesToRead > 0)
             {
-                Console.WriteLine("reading by line if bytestoread is greather than zero");
+                DebugLogger.Log(DebugCategory.GENERAL, "reading by line if bytestoread is greather than zero");
 
                 string indata = sp.ReadLine();
                 if (indata.Contains("Sorg HW"))
@@ -710,12 +725,12 @@ namespace WpfApp6.Model
                 if (indata.Contains("+MEM")) { HW_ATIMEM = indata; }
                 if (indata.Contains("+UPTIME")) { HW_ATIUPTIME = indata; }
                 if (indata.Contains("+SN")) { HW_ATISN = indata; }
-                Console.WriteLine("Data Received:" + indata);
+                DebugLogger.Log(DebugCategory.GENERAL, "Data Received:" + indata);
             }
 
-            Console.Write("---------UNBLOCKING SERIAL PORT--------\n");
+            DebugLogger.Log(DebugCategory.GENERAL, "---------UNBLOCKING SERIAL PORT--------");
             serialport_blocked = false;
-            Console.Write("---------SERIAL READ DONE--------\n");
+            DebugLogger.Log(DebugCategory.GENERAL, "---------SERIAL READ DONE--------");
         }
 
 
@@ -726,46 +741,46 @@ namespace WpfApp6.Model
             {
                 if (ignoreconnecteddevice is true)
                 {
-                    // Kontrola, zda je port otev≈ôen√Ω
+                    // Kontrola, zda je port otev¯en˝
                     if (_RPI_serialPort == null || !_RPI_serialPort.IsOpen)
                     {
-                        Console.WriteLine("Seriov√Ω port nen√≠ otev≈ôen√Ω. Nelze zapsat: " + cozapsat);
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "Seriov˝ port nenÌ otev¯en˝. Nelze zapsat: " + cozapsat);
                         return;
                     }
 
-                    Console.WriteLine("Zapisuji na seriov√Ω port i s ignoraci pripojeneho zarizeni:" + cozapsat);
+                    DebugLogger.Log(DebugCategory.LED_CLOCK, "Zapisuji na seriov˝ port i s ignoraci pripojeneho zarizeni:" + cozapsat);
                     _RPI_serialPort.Write(cozapsat + "\r");
                 }
                 else
                 {
                     if (BINDING_HW_MENU_BASE is true)
                     {
-                        // Kontrola, zda je port otev≈ôen√Ω
+                        // Kontrola, zda je port otev¯en˝
                         if (_RPI_serialPort == null || !_RPI_serialPort.IsOpen)
                         {
-                            Console.WriteLine("Seriov√Ω port nen√≠ otev≈ôen√Ω. Nelze zapsat: " + cozapsat);
+                            DebugLogger.Log(DebugCategory.LED_CLOCK, "Seriov˝ port nenÌ otev¯en˝. Nelze zapsat: " + cozapsat);
                             return;
                         }
 
-                        Console.WriteLine("Zapisuji na seriov√Ω port pouze pokud je pripojeno:" + cozapsat);
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "Zapisuji na seriov˝ port pouze pokud je pripojeno:" + cozapsat);
 
                     znova:
 
-                        Console.WriteLine("serialport_cozapsat:" + cozapsat);
-                        Console.WriteLine("serialport_blocked:" + serialport_blocked);
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "serialport_cozapsat:" + cozapsat);
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "serialport_blocked:" + serialport_blocked);
                         if (serialport_blocked is true)
                         {
                             // CODE
-                            Console.WriteLine("BLOCKED BLoCKED BLOCKED");
+                            DebugLogger.Log(DebugCategory.LED_CLOCK, "BLOCKED BLoCKED BLOCKED");
                             await Task.Delay(100);
-                            Console.WriteLine("LOOP znova");
+                            DebugLogger.Log(DebugCategory.LED_CLOCK, "LOOP znova");
                             goto znova;
 
                         }
 
 
-                        Console.WriteLine("NONBLOCKED NONBLoCKED NONBLOCKED");
-                        Console.Write("---------BLOCKING SERIAL PORT--------\n");
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "NONBLOCKED NONBLoCKED NONBLOCKED");
+                        DebugLogger.Log(DebugCategory.LED_CLOCK, "---------BLOCKING SERIAL PORT--------\n");
 
                         serialport_blocked = true;
 
@@ -778,21 +793,21 @@ namespace WpfApp6.Model
             }
             catch (TimeoutException timeoutEx)
             {
-                Console.WriteLine($"Timeout p≈ôi z√°pisu na seriov√Ω port: {timeoutEx.Message}");
-                Console.WriteLine("Hardware pravdƒõpodobnƒõ nen√≠ p≈ôipojen nebo neodpov√≠d√°.");
-                serialport_blocked = false; // Odblokov√°n√≠ portu p≈ôi chybƒõ
+                DebugLogger.Log(DebugCategory.LED_CLOCK, $"Timeout p¯i z·pisu na seriov˝ port: {timeoutEx.Message}");
+                DebugLogger.Log(DebugCategory.LED_CLOCK, "Hardware pravdÏpodobnÏ nenÌ p¯ipojen nebo neodpovÌd·.");
+                serialport_blocked = false; // Odblokov·nÌ portu p¯i chybÏ
 
-                // Volitelnƒõ: m≈Ø≈æete nastavit flag, ≈æe HW nen√≠ p≈ôipojen
+                // VolitelnÏ: m˘ûete nastavit flag, ûe HW nenÌ p¯ipojen
                 // BINDING_HW_MENU_BASE = false;
             }
             catch (InvalidOperationException ioEx)
             {
-                Console.WriteLine($"Port nen√≠ otev≈ôen√Ω nebo je v neplatn√©m stavu: {ioEx.Message}");
+                DebugLogger.Log(DebugCategory.LED_CLOCK, $"Port nenÌ otev¯en˝ nebo je v neplatnÈm stavu: {ioEx.Message}");
                 serialport_blocked = false;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Chyba p≈ôi z√°pisu na seriov√Ω port: {ex.Message}");
+                DebugLogger.Log(DebugCategory.LED_CLOCK, $"Chyba p¯i z·pisu na seriov˝ port: {ex.Message}");
                 serialport_blocked = false;
             }
 
@@ -801,12 +816,12 @@ namespace WpfApp6.Model
         public void FUNCTION_JETREBAROZLOSOVAT_OVER()
         {
 
-            Console.WriteLine("_BIND_JETREBAROZLOSOVAT_SCORE" + _BIND_JETREBAROZLOSOVAT_SCORE);
-            Console.WriteLine("SUM" + (BIND_SQL_SOUTEZ_ROUNDS * BIND_SQL_SOUTEZ_GROUPS * BIND_SQL_SOUTEZ_STARTPOINTS));
+            DebugLogger.Log(DebugCategory.GENERAL, "_BIND_JETREBAROZLOSOVAT_SCORE" + _BIND_JETREBAROZLOSOVAT_SCORE);
+            DebugLogger.Log(DebugCategory.SQL, "SUM" + (BIND_SQL_SOUTEZ_ROUNDS * BIND_SQL_SOUTEZ_GROUPS * BIND_SQL_SOUTEZ_STARTPOINTS));
             if (_BIND_JETREBAROZLOSOVAT_SCORE != (BIND_SQL_SOUTEZ_ROUNDS * BIND_SQL_SOUTEZ_GROUPS * BIND_SQL_SOUTEZ_STARTPOINTS))
             {
                 BIND_ROZLOSOVANIODPOVIDAPOCTUM = "Collapsed";
-                Console.WriteLine("BIND_ROZLOSOVANIODPOVIDAPOCTUM" + BIND_ROZLOSOVANIODPOVIDAPOCTUM);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_ROZLOSOVANIODPOVIDAPOCTUM" + BIND_ROZLOSOVANIODPOVIDAPOCTUM);
                 BIND_MENU_ENABLED_seznamkol = false;
                 BIND_MENU_ENABLED_vybranekolo = false;
                 BIND_MENU_ENABLED_vysledky = false;
@@ -817,8 +832,8 @@ namespace WpfApp6.Model
             else
             {
                 BIND_ROZLOSOVANIODPOVIDAPOCTUM = "Visible";
-                Console.WriteLine("BIND_ROZLOSOVANIODPOVIDAPOCTUM" + BIND_ROZLOSOVANIODPOVIDAPOCTUM);
-                Console.WriteLine("CBACBA");
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_ROZLOSOVANIODPOVIDAPOCTUM" + BIND_ROZLOSOVANIODPOVIDAPOCTUM);
+                DebugLogger.Log(DebugCategory.GENERAL, "CBACBA");
                 BIND_MENU_ENABLED_seznamkol = true;
                 BIND_MENU_ENABLED_vybranekolo = true;
                 BIND_MENU_ENABLED_vysledky = true;
@@ -831,8 +846,8 @@ namespace WpfApp6.Model
 
         public void FUNCTION_JETREBAROZLOSOVAT_OVER_FINAL()
         {
-            Console.WriteLine("_BIND_JETREBAROZLOSOVAT_SCORE_FINAL" + _BIND_JETREBAROZLOSOVAT_SCORE_FINAL);
-            Console.WriteLine("SUM" + (BIND_SQL_SOUTEZ_ROUNDSFINALE * BIND_SQL_SOUTEZ_STARTPOINTSFINALE));
+            DebugLogger.Log(DebugCategory.GENERAL, "_BIND_JETREBAROZLOSOVAT_SCORE_FINAL" + _BIND_JETREBAROZLOSOVAT_SCORE_FINAL);
+            DebugLogger.Log(DebugCategory.SQL, "SUM" + (BIND_SQL_SOUTEZ_ROUNDSFINALE * BIND_SQL_SOUTEZ_STARTPOINTSFINALE));
             if (_BIND_JETREBAROZLOSOVAT_SCORE_FINAL != (BIND_SQL_SOUTEZ_ROUNDSFINALE * BIND_SQL_SOUTEZ_STARTPOINTSFINALE))
             {
                 BIND_MENU_ENABLED_finale = false;
@@ -846,8 +861,8 @@ namespace WpfApp6.Model
 
                     FUNCTION_ROUNDS_LOAD_FINAL_ROUNDS();
 
-                    Console.WriteLine("MODEL_CONTEST_FINAL_ROUNDS.Count:" + MODEL_CONTEST_FINAL_ROUNDS.Count);
-                    Console.WriteLine("BIND_SQL_SOUTEZ_ROUNDSFINALE:" + BIND_SQL_SOUTEZ_ROUNDSFINALE);
+                    DebugLogger.Log(DebugCategory.GENERAL, "MODEL_CONTEST_FINAL_ROUNDS.Count:" + MODEL_CONTEST_FINAL_ROUNDS.Count);
+                    DebugLogger.Log(DebugCategory.SQL, "BIND_SQL_SOUTEZ_ROUNDSFINALE:" + BIND_SQL_SOUTEZ_ROUNDSFINALE);
 
                     if (MODEL_CONTEST_FINAL_ROUNDS.Count > 0)
                     {
@@ -882,8 +897,8 @@ namespace WpfApp6.Model
 
                 string time = (MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME / 60).ToString() + ":" + (MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME % 60).ToString("00");
                 last_second_main_time = MODEL_CONTEST_SOUNDS_MAIN[MODEL_CONTEST_SOUNDS_MAIN.Count - 1].VALUE;
-                Console.WriteLine("MODEL_CONTEST_SOUNDS_MAIN" + MODEL_CONTEST_SOUNDS_MAIN.Count);
-                Console.WriteLine("MODEL_CONTEST_SOUNDS_MAIN.value" + MODEL_CONTEST_SOUNDS_MAIN[MODEL_CONTEST_SOUNDS_MAIN.Count - 1].VALUE);
+                DebugLogger.Log(DebugCategory.GENERAL, "MODEL_CONTEST_SOUNDS_MAIN" + MODEL_CONTEST_SOUNDS_MAIN.Count);
+                DebugLogger.Log(DebugCategory.GENERAL, "MODEL_CONTEST_SOUNDS_MAIN.value" + MODEL_CONTEST_SOUNDS_MAIN[MODEL_CONTEST_SOUNDS_MAIN.Count - 1].VALUE);
 
                 return _BIND_AUDIO_INFO + " [" + casod + " - " + time + "]";
 
@@ -1078,12 +1093,12 @@ namespace WpfApp6.Model
         #endregion
 
 
-        public List<int> customagecatidList = new List<int>(); // Tento list by byl naplnƒõn IDƒçky z datab√°ze
+        public List<int> customagecatidList = new List<int>(); // Tento list by byl naplnÏn IDËky z datab·ze
 
 
 
 
-        #region BIND_Nastaven√≠
+        #region BIND_NastavenÌ
         public ObservableCollection<DataObject> xxxx { get; set; } = new ObservableCollection<DataObject>();
 
         public void FUNCTION_LOADCONTEST()
@@ -1156,9 +1171,37 @@ namespace WpfApp6.Model
             BIND_SQL_SOUTEZ_GROUPS = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Groups'", ""));
             BIND_SQL_SOUTEZ_STARTPOINTS = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Startpoints'", ""));
             BIND_SQL_SOUTEZ_DELETES = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Deletes'", ""));
+            // NaËtenÌ Startpointsreserve, pokud z·znam neexistuje (star· datab·ze), vytvo¯ ho s v˝chozÌ hodnotou
+            string startpointsReserveStr = SQL_READSOUTEZDATA("select value from contest where item='Startpointsreserve'", "");
+            if (string.IsNullOrEmpty(startpointsReserveStr))
+            {
+                SQL_SAVESOUTEZDATA("insert into contest (item, value) values ('Startpointsreserve', '0')");
+                BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE = 0;
+            }
+            else
+            {
+                BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE = Convert.ToInt32(startpointsReserveStr);
+            }
             BIND_SQL_SOUTEZ_ROUNDSFINALE = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Roundsfinale'", ""));
             BIND_SQL_SOUTEZ_STARTPOINTSFINALE = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Startpointsfinale'", ""));
             BIND_CONTESTBEGIN = SQL_READSOUTEZDATA("select value from contest where item='contestbegin'", "");
+            BIND_ROUND_BREAK_TIME = SQL_READSOUTEZDATA("select value from contest where item='roundbreaktime'", "");
+            // Pokud z·znam neexistuje (star· datab·ze), vytvo¯ ho s v˝chozÌ hodnotou
+            if (string.IsNullOrEmpty(BIND_ROUND_BREAK_TIME))
+            {
+                SQL_SAVESOUTEZDATA("insert into contest (item, value) values ('roundbreaktime', '00:05:00')");
+                BIND_ROUND_BREAK_TIME = "00:05:00";
+            }
+            string clockCountdownModeStr = SQL_READSOUTEZDATA("select value from contest where item='clockcountdownmode'", "");
+            if (string.IsNullOrEmpty(clockCountdownModeStr))
+            {
+                SQL_SAVESOUTEZDATA("insert into contest (item, value) values ('clockcountdownmode', 'False')");
+                BIND_CLOCK_COUNTDOWN_MODE = false;
+            }
+            else
+            {
+                BIND_CLOCK_COUNTDOWN_MODE = Convert.ToBoolean(clockCountdownModeStr);
+            }
             BIND_USEAUDIO = Convert.ToBoolean(SQL_READSOUTEZDATA("select value from contest where item='useaudio'", ""));
             BIND_SQL_SOUTEZ_ENTRYSTYLE = Convert.ToBoolean(SQL_READSOUTEZDATA("select value from contest where item='Entrystyle'", ""));
             BIND_SQL_SOUTEZ_ENTRYSTYLEPOINTSORLENGHT = Convert.ToBoolean(SQL_READSOUTEZDATA("select value from contest where item='Entrystylepointsorlenght'", ""));
@@ -1230,7 +1273,7 @@ namespace WpfApp6.Model
 
 
 
-            Console.WriteLine(SQL_READSOUTEZDATA("select value from contest where item='Matrix_score'", ""));
+            DebugLogger.Log(DebugCategory.SQL, SQL_READSOUTEZDATA("select value from contest where item='Matrix_score'", ""));
             BIND_JETREBAROZLOSOVAT_SCORE = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Matrix_score'", ""));
             BIND_JETREBAROZLOSOVAT_SCORE_FINAL = Convert.ToInt32(SQL_READSOUTEZDATA("select value from contest where item='Matrix_score_final'", ""));
             FUNCTION_JETREBAROZLOSOVAT_OVER();
@@ -1302,7 +1345,7 @@ namespace WpfApp6.Model
                 letovycas = Lang.preparation_time + ": " + elapsed.ToString("mm':'ss':'ff") + " (" + Lang.remaining + ": " + rozdil2.ToString("mm':'ss':'ff") + ")";
 
 
-                //                Console.WriteLine(elapsed.ToString("mm':'ss':'f"));
+                //                DebugLogger.Log(DebugCategory.GENERAL, elapsed.ToString("mm':'ss':'f"));
                 return letovycas;
             }
 
@@ -1362,7 +1405,7 @@ namespace WpfApp6.Model
                 letovycas = Lang.preparation_time+ ": " + elapsed.ToString("mm':'ss':'ff") + " (" + Lang.remaining + ": " + rozdil2.ToString("mm':'ss':'ff") + ")";
 
 
-                //                Console.WriteLine(elapsed.ToString("mm':'ss':'f"));
+                //                DebugLogger.Log(DebugCategory.GENERAL, elapsed.ToString("mm':'ss':'f"));
                 return letovycas;
             }
 
@@ -1399,8 +1442,8 @@ namespace WpfApp6.Model
 
                 if (timer_main.Elapsed.Seconds != lastsecond & BIND_MAINTIME_ISRUNNING == true)
                 {
-                    //Console.WriteLine("ROZDIL - timer_main.Elapsed.Seconds:" + timer_main.Elapsed.Seconds);
-                    //Console.WriteLine("ROZDIL - lastsecond:" + lastsecond);
+                    //DebugLogger.Log(DebugCategory.TIMER, "ROZDIL - timer_main.Elapsed.Seconds:" + timer_main.Elapsed.Seconds);
+                    //DebugLogger.Log(DebugCategory.GENERAL, "ROZDIL - lastsecond:" + lastsecond);
                     lastsecond = timer_main.Elapsed.Seconds;
 
                     if (BIND_TYPEOFCLOCK == "PRE_MAIN")
@@ -1414,22 +1457,35 @@ namespace WpfApp6.Model
                         if (lastsecond == BIND_LETOVYCAS_MAX)
                         {
                             BIND_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME;
-                            BIND_PROGRESS_1 = 0;
                             BIND_TYPEOFCLOCK = "MAIN";
 
-                          
+                            DebugLogger.Log(DebugCategory.TIMER, "=== PÿECHOD PRE_MAIN -> MAIN ===");
+                            DebugLogger.Log(DebugCategory.TIMER, "BASEROUNDMAXTIME = " + MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME + " sekund");
+                            DebugLogger.Log(DebugCategory.TIMER, "BIND_CLOCK_COUNTDOWN_MODE = " + BIND_CLOCK_COUNTDOWN_MODE);
+
+                            // NastavenÌ podle countdown mÛdu
+                            if (BIND_CLOCK_COUNTDOWN_MODE || (MODEL_CONTEST_SOUNDS_MAIN.Count > 0 && MODEL_CONTEST_SOUNDS_MAIN[0].VALUE > 0))
+                            {
+                                // COUNTDOWN MODE - Ëas od maxima k nule
+                                BIND_PROGRESS_1 = BIND_LETOVYCAS_MAX;
+                                BIND_LETOVYCAS = BIND_LETOVYCAS_MAX; // Reset Ëasu na maximum
+                                FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME);
+                                FUNCTION_CLOCK_SET_DIRECTION(2);
+                                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME, false);
+                                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(18, 0, false); // parametr 18 = countdown
+                                DebugLogger.Log(DebugCategory.TIMER, "Nastavuji COUNTDOWN mÛd - Ëas od " + MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME + " k 0");
+                            }
+                            else
+                            {
+                                // COUNT UP MODE - Ëas od nuly k maximu
+                                BIND_PROGRESS_1 = 0;
+                                BIND_LETOVYCAS = 0; // Reset Ëasu na 0
                                 FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, 0);
                                 FUNCTION_CLOCK_SET_DIRECTION(1);
-                            //FUNCTION_SACLOCK_SETTIME(0, 0);
-
-                            FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 0, false);
-                            FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(42, 0, false);
-
-                            //FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 600, false);
-                            //FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(50, 0, false);
-
-
-
+                                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 0, false);
+                                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(42, 0, false);
+                                DebugLogger.Log(DebugCategory.TIMER, "Nastavuji COUNT UP mÛd - Ëas od 0 k " + MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME);
+                            }
 
                             timer_main.Restart();
 
@@ -1446,10 +1502,10 @@ namespace WpfApp6.Model
                         if (_lastsecond == _tmp_casspusteniautomatickehopripravnehocasu & BIND_SQL_AUTO_USEPREPTIME == true & BIND_SQL_AUTO_RUNPREPTIMENEXTROUND == true)
                         {
                             BIND_PREP_AUDIO_MAN_AUTO = false;
-                            Console.WriteLine(BIND_SELECTED_ROUND);
-                            Console.WriteLine(BIND_SQL_SOUTEZ_ROUNDS);
-                            Console.WriteLine(BIND_SELECTED_GROUP);
-                            Console.WriteLine(BIND_SQL_SOUTEZ_GROUPS);
+                            DebugLogger.Log(DebugCategory.GENERAL, BIND_SELECTED_ROUND.ToString());
+                            DebugLogger.Log(DebugCategory.SQL, BIND_SQL_SOUTEZ_ROUNDS.ToString());
+                            DebugLogger.Log(DebugCategory.GENERAL, BIND_SELECTED_GROUP.ToString());
+                            DebugLogger.Log(DebugCategory.SQL, BIND_SQL_SOUTEZ_GROUPS.ToString());
 
                             int _tmp_newgroup = BIND_SELECTED_GROUP + 1;
                             int _tmp_newround = BIND_SELECTED_ROUND;
@@ -1459,12 +1515,29 @@ namespace WpfApp6.Model
 
                             if (_tmp_newround <= BIND_SQL_SOUTEZ_ROUNDS)
                             {
-                                Console.WriteLine("je dalsi pripravny cas");
-                                clock_PREP_start();
+                                // **DETEKCE PÿECHODU MEZI KOLY**
+                                // Pokud je to prvnÌ skupina novÈho kola (_tmp_newgroup == 1) 
+                                // a kolo se zmÏnilo (_tmp_newround > BIND_SELECTED_ROUND)
+                                // a pauza je nastavena, spustit pauzu mÌsto prep Ëasu
+                                bool je_prechod_mezi_koly = (_tmp_newgroup == 1 && _tmp_newround > BIND_SELECTED_ROUND);
+
+                                if (je_prechod_mezi_koly && _round_break_time_seconds > 0)
+                                {
+                                    DebugLogger.Log(DebugCategory.TIMER, "=== PÿECHOD MEZI KOLY === Round " + BIND_SELECTED_ROUND + " -> " + _tmp_newround);
+                                    DebugLogger.Log(DebugCategory.TIMER, "SpouötÌm pauzu: " + _round_break_time_seconds + " sekund");
+
+                                    // Spustit pauzu mezi koly
+                                    clock_ROUND_BREAK_start();
+                                }
+                                else
+                                {
+                                    DebugLogger.Log(DebugCategory.GENERAL, "je dalsi pripravny cas (v r·mci kola)");
+                                    clock_PREP_start();
+                                }
                             }
                             else
                             {
-                                Console.WriteLine("neni dalsi pripravny cas");
+                                DebugLogger.Log(DebugCategory.GENERAL, "neni dalsi pripravny cas");
 
                             }
                         }
@@ -1475,11 +1548,11 @@ namespace WpfApp6.Model
                         }
 
                     }
-                    Console.WriteLine("last_second_main_time:" + last_second_main_time);
+                    DebugLogger.Log(DebugCategory.GENERAL, "last_second_main_time:" + last_second_main_time);
 
-                    Console.WriteLine("cas:" + _lastsecond);
+                    DebugLogger.Log(DebugCategory.GENERAL, "cas:" + _lastsecond);
                     DateTime xxx = DateTime.Parse(BIND_SQL_AUTO_PREPTIMESTART);
-                    Console.WriteLine("datetime:" + ((xxx.Hour * 60) + xxx.Minute));
+                    DebugLogger.Log(DebugCategory.GENERAL, "datetime:" + ((xxx.Hour * 60) + xxx.Minute));
 
 
 
@@ -1509,8 +1582,8 @@ namespace WpfApp6.Model
 
                 if (timer_final_main.Elapsed.Seconds != lastsecond & BIND_FINAL_MAINTIME_ISRUNNING == true)
                 {
-                    //Console.WriteLine("ROZDIL - timer_main.Elapsed.Seconds:" + timer_main.Elapsed.Seconds);
-                    //Console.WriteLine("ROZDIL - lastsecond:" + lastsecond);
+                    //DebugLogger.Log(DebugCategory.TIMER, "ROZDIL - timer_main.Elapsed.Seconds:" + timer_main.Elapsed.Seconds);
+                    //DebugLogger.Log(DebugCategory.GENERAL, "ROZDIL - lastsecond:" + lastsecond);
                     lastsecond = timer_final_main.Elapsed.Seconds;
 
                     if (BIND_TYPEOFCLOCK == "PRE_MAIN")
@@ -1524,15 +1597,30 @@ namespace WpfApp6.Model
                         if (lastsecond == BIND_FINAL_LETOVYCAS_MAX)
                         {
                             BIND_FINAL_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].FINALROUNDMAXTIME;
-                            BIND_FINAL_PROGRESS_1 = 0;
                             BIND_TYPEOFCLOCK = "MAIN";
                             timer_final_main.Restart();
-                           
+
+                            // NastavenÌ podle countdown mÛdu
+                            if (BIND_CLOCK_COUNTDOWN_MODE || (MODEL_CONTEST_SOUNDS_FINAL_MAIN.Count > 0 && MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE > 0))
+                            {
+                                // COUNTDOWN MODE - Ëas od maxima k nule
+                                BIND_FINAL_PROGRESS_1 = BIND_FINAL_LETOVYCAS_MAX;
+                                BIND_FINAL_LETOVYCAS = BIND_FINAL_LETOVYCAS_MAX; // Reset Ëasu na maximum
+                                FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, MODEL_CONTEST_RULES[0].FINALROUNDMAXTIME);
+                                FUNCTION_CLOCK_SET_DIRECTION(2);
+                                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, MODEL_CONTEST_RULES[0].FINALROUNDMAXTIME, false);
+                                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(18, 0, false); // parametr 18 = countdown
+                            }
+                            else
+                            {
+                                // COUNT UP MODE - Ëas od nuly k maximu
+                                BIND_FINAL_PROGRESS_1 = 0;
+                                BIND_FINAL_LETOVYCAS = 0; // Reset Ëasu na 0
                                 FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, 0);
                                 FUNCTION_CLOCK_SET_DIRECTION(1);
-                            //FUNCTION_SACLOCK_SETTIME(0, 0);
-                            FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 0, false);
-                            FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(42, 0, false);
+                                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 0, false);
+                                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(42, 0, false);
+                            }
 
                         }
                         else
@@ -1555,12 +1643,12 @@ namespace WpfApp6.Model
                             {
 
 
-                                Console.WriteLine("je dalsi pripravny cas finale");
+                                DebugLogger.Log(DebugCategory.GENERAL, "je dalsi pripravny cas finale");
                                 clock_FINAL_PREP_start();
                             }
                             else
                             {
-                                Console.WriteLine("neni dalsi pripravny cas finale");
+                                DebugLogger.Log(DebugCategory.GENERAL, "neni dalsi pripravny cas finale");
 
                             }
 
@@ -1575,9 +1663,9 @@ namespace WpfApp6.Model
                         }
 
                     }
-                    Console.WriteLine("cas_final:" + _lastsecond);
+                    DebugLogger.Log(DebugCategory.GENERAL, "cas_final:" + _lastsecond);
                     DateTime xxx = DateTime.Parse(BIND_SQL_AUTO_PREPTIMESTART);
-                    Console.WriteLine("datetime_final:" + ((xxx.Hour * 60) + xxx.Minute));
+                    DebugLogger.Log(DebugCategory.GENERAL, "datetime_final:" + ((xxx.Hour * 60) + xxx.Minute));
 
 
 
@@ -1604,7 +1692,7 @@ namespace WpfApp6.Model
             {
 
                 BIND_PROGRESS_PREP_1 = value;
-                Console.WriteLine("BIND_PROGRESS_PREP_1" + BIND_PROGRESS_PREP_1);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_PROGRESS_PREP_1" + BIND_PROGRESS_PREP_1);
                 BIND_LETOVYCAS_PREP_value = value; OnPropertyChanged("BIND_LETOVYCAS_PREP"); OnPropertyChanged("BIND_LETOVYCAS_PREP_STRING");
 
 
@@ -1635,7 +1723,7 @@ namespace WpfApp6.Model
                     {
                         clock_PREP_stop();
                     }
-                    Console.WriteLine("prep_cas:" + _lastsecond_prep);
+                    DebugLogger.Log(DebugCategory.GENERAL, "prep_cas:" + _lastsecond_prep);
 
                 }
 
@@ -1660,7 +1748,7 @@ namespace WpfApp6.Model
             {
 
                 BIND_FINAL_PROGRESS_PREP_1 = value;
-                Console.WriteLine("BIND_FINAL_PROGRESS_PREP_1" + BIND_FINAL_PROGRESS_PREP_1);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_FINAL_PROGRESS_PREP_1" + BIND_FINAL_PROGRESS_PREP_1);
                 BIND_FINAL_LETOVYCAS_PREP_value = value; OnPropertyChanged("BIND_FINAL_LETOVYCAS_PREP"); OnPropertyChanged("BIND_FINAL_LETOVYCAS_PREP_STRING");
 
 
@@ -1691,7 +1779,7 @@ namespace WpfApp6.Model
                     {
                         clock_FINAL_PREP_stop();
                     }
-                    Console.WriteLine("FINALprep_cas:" + _lastsecond_prep);
+                    DebugLogger.Log(DebugCategory.GENERAL, "FINALprep_cas:" + _lastsecond_prep);
 
                 }
 
@@ -1704,7 +1792,7 @@ namespace WpfApp6.Model
         void playsound_by_time(string what, int second)
         {
 
-            Console.WriteLine("what_playing:" + what);
+            DebugLogger.Log(DebugCategory.GENERAL, "what_playing:" + what);
             if (BIND_USEAUDIO == true)
             {
                 if (what == "main")
@@ -1715,7 +1803,7 @@ namespace WpfApp6.Model
 
                         //listItem.CATEGORY
                         wav_maintime[listItem.CATEGORY].Position = 0;
-                        Console.WriteLine("Playing:" + listItem.TEXTVALUE);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Playing:" + listItem.TEXTVALUE);
                         //maintimewaveout[listItem.CATEGORY].Init(wav_maintime[listItem.CATEGORY]);
                         if (listItem.TEXTVALUE.Contains("---") is true)
                         {
@@ -1759,7 +1847,7 @@ namespace WpfApp6.Model
                     if (listItem != null)
                     {
                         wav_preptime[listItem.CATEGORY].Position = 0;
-                        Console.WriteLine("Playing_PREPTIME:" + listItem.CATEGORY);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Playing_PREPTIME:" + listItem.CATEGORY);
                         //maintimewaveout[listItem.CATEGORY].Init(wav_maintime[listItem.CATEGORY]);
 
 
@@ -1767,7 +1855,7 @@ namespace WpfApp6.Model
                         {
                             if (BIND_SQL_AUDIO_RNDGRPPREP == true & listItem.TEXTVALUE == "---SAY-RND-GRP---")
                             {
-                                Console.WriteLine("---SAY-RND-GRP---");
+                                DebugLogger.Log(DebugCategory.GENERAL, "---SAY-RND-GRP---");
 
                                 if (BIND_PREP_AUDIO_MAN_AUTO == true) //pokud je pusteno rucne
                                 {
@@ -1883,7 +1971,7 @@ namespace WpfApp6.Model
 
                         //listItem.CATEGORY
                         wav_final_maintime[listItem.CATEGORY].Position = 0;
-                        Console.WriteLine("Playing_final:" + listItem.TEXTVALUE);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Playing_final:" + listItem.TEXTVALUE);
                         //maintimewaveout[listItem.CATEGORY].Init(wav_maintime[listItem.CATEGORY]);
                         if (listItem.TEXTVALUE.Contains("---") is true)
                         {
@@ -1894,7 +1982,7 @@ namespace WpfApp6.Model
 
                             if (BIND_SQL_AUDIO_COMPNUMBERS == true & listItem.TEXTVALUE == "---SAY-COMPETITORS---")
                             {
-                                Console.WriteLine("clock_DYNAMIC_COMPETITORS_FINAL_ACTUAL_start");
+                                DebugLogger.Log(DebugCategory.TIMER, "clock_DYNAMIC_COMPETITORS_FINAL_ACTUAL_start");
                                 clock_DYNAMIC_COMPETITORS_FINAL_ACTUAL_start();
                             }
 
@@ -1928,7 +2016,7 @@ namespace WpfApp6.Model
                     if (listItem != null)
                     {
                         wav_final_preptime[listItem.CATEGORY].Position = 0;
-                        Console.WriteLine("Playing_PREPTIME:" + listItem.CATEGORY);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Playing_PREPTIME:" + listItem.CATEGORY);
                         //maintimewaveout[listItem.CATEGORY].Init(wav_maintime[listItem.CATEGORY]);
 
 
@@ -1936,7 +2024,7 @@ namespace WpfApp6.Model
                         {
                             if (BIND_SQL_AUDIO_RNDGRPPREP == true & listItem.TEXTVALUE == "---SAY-RND-GRP---")
                             {
-                                Console.WriteLine("---SAY-RND-GRP---");
+                                DebugLogger.Log(DebugCategory.GENERAL, "---SAY-RND-GRP---");
 
                                 if (BIND_PREP_AUDIO_FINAL_MAN_AUTO == true) //pokud je pusteno rucne
                                 {
@@ -1952,7 +2040,7 @@ namespace WpfApp6.Model
                                 }
                                 else //pokud je pusteno automaticky
                                 {
-                                    Console.WriteLine("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" + BIND_PREP_AUDIO_MAN_AUTO  + BIND_AUDIO_FINAL_PREPTIME_AUTO_NEXT);
+                                    DebugLogger.Log(DebugCategory.GENERAL, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" + BIND_PREP_AUDIO_MAN_AUTO  + BIND_AUDIO_FINAL_PREPTIME_AUTO_NEXT);
 
                                     if (BIND_AUDIO_FINAL_PREPTIME_AUTO_NEXT == false)
                                     {
@@ -2049,7 +2137,7 @@ namespace WpfApp6.Model
 
             button = sender as WaveOutEvent;
             button.Stop();
-            //Console.WriteLine("zvuk zastaven" + button.GetPosition());
+            //DebugLogger.Log(DebugCategory.GENERAL, "zvuk zastaven" + button.GetPosition());
 
         }
 
@@ -2146,7 +2234,8 @@ namespace WpfApp6.Model
 
             set
             {
-                _BIND_VERZE_SORGU_LAST = value; OnPropertyChanged("BIND_VERZE_SORGU_LAST");
+                _BIND_VERZE_SORGU_LAST = value;
+                OnPropertyChanged("BIND_VERZE_SORGU_LAST");
             }
 
         }
@@ -2206,7 +2295,7 @@ namespace WpfApp6.Model
 
             set
             {
-                BIND_LETOVYCAS_MAX_value = value; OnPropertyChanged("BIND_LETOVYCAS_MAX"); OnPropertyChanged("BIND_LETOVYCAS_STRING"); Console.WriteLine("BIND_LETOVYCAS_MAX" + BIND_LETOVYCAS_MAX);
+                BIND_LETOVYCAS_MAX_value = value; OnPropertyChanged("BIND_LETOVYCAS_MAX"); OnPropertyChanged("BIND_LETOVYCAS_STRING"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_LETOVYCAS_MAX" + BIND_LETOVYCAS_MAX);
             }
 
         }
@@ -2221,7 +2310,7 @@ namespace WpfApp6.Model
 
             set
             {
-                BIND_FINAL_LETOVYCAS_MAX_value = value; OnPropertyChanged("BIND_FINAL_LETOVYCAS_MAX"); OnPropertyChanged("BIND_FINAL_LETOVYCAS_STRING"); Console.WriteLine("BIND_FINAL_LETOVYCAS_MAX" + BIND_FINAL_LETOVYCAS_MAX);
+                BIND_FINAL_LETOVYCAS_MAX_value = value; OnPropertyChanged("BIND_FINAL_LETOVYCAS_MAX"); OnPropertyChanged("BIND_FINAL_LETOVYCAS_STRING"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_FINAL_LETOVYCAS_MAX" + BIND_FINAL_LETOVYCAS_MAX);
             }
 
         }
@@ -2231,14 +2320,14 @@ namespace WpfApp6.Model
         {
             get
             {
-                Console.WriteLine("_MAX_WIDTH:" + _MAX_WIDTH);
+                DebugLogger.Log(DebugCategory.GENERAL, "_MAX_WIDTH:" + _MAX_WIDTH);
                 return _MAX_WIDTH;
             }
 
             set
             {
                 _MAX_WIDTH = value; OnPropertyChanged("MAX_WIDTH");
-                Console.WriteLine("_MAX_WIDTH:" + _MAX_WIDTH);
+                DebugLogger.Log(DebugCategory.GENERAL, "_MAX_WIDTH:" + _MAX_WIDTH);
 
             }
 
@@ -2322,7 +2411,7 @@ namespace WpfApp6.Model
         public string BIND_FLAG
         {
             get { return BIND_FLAG_value; }
-            set { Console.WriteLine(value);
+            set { DebugLogger.Log(DebugCategory.GENERAL, value.ToString());
                 string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 var directory = System.IO.Path.GetDirectoryName(path);
 
@@ -2332,7 +2421,7 @@ namespace WpfApp6.Model
         public string BIND_PAID
         {
             get { return BIND_PAID_value; }
-            set { Console.WriteLine(value); BIND_PAID_value = value; OnPropertyChanged("BIND_PAID"); }
+            set { DebugLogger.Log(DebugCategory.GENERAL, value.ToString()); BIND_PAID_value = value; OnPropertyChanged("BIND_PAID"); }
 
         }
 
@@ -2340,6 +2429,34 @@ namespace WpfApp6.Model
         {
             get { return BIND_CONTESTBEGIN_value; }
             set { SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='contestbegin'"); BIND_CONTESTBEGIN_value = value; OnPropertyChanged("BIND_CONTESTBEGIN"); }
+        }
+        public string BIND_ROUND_BREAK_TIME
+        {
+            get { return BIND_ROUND_BREAK_TIME_value; }
+            set 
+            { 
+                SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='roundbreaktime'"); 
+                BIND_ROUND_BREAK_TIME_value = value; 
+                // P¯evod Ëasu na vte¯iny (form·t HH:MM:SS nebo MM:SS)
+                if (!string.IsNullOrEmpty(value))
+                {
+                    try
+                    {
+                        DateTime xxx = DateTime.Parse(value);
+                        _round_break_time_seconds = (xxx.Hour * 3600) + (xxx.Minute * 60) + xxx.Second;
+                    }
+                    catch
+                    {
+                        _round_break_time_seconds = 300; // V˝chozÌ 5 minut
+                    }
+                }
+                OnPropertyChanged("BIND_ROUND_BREAK_TIME"); 
+            }
+        }
+        public bool BIND_CLOCK_COUNTDOWN_MODE
+        {
+            get { return BIND_CLOCK_COUNTDOWN_MODE_value; }
+            set { SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='clockcountdownmode'"); BIND_CLOCK_COUNTDOWN_MODE_value = value; OnPropertyChanged("BIND_CLOCK_COUNTDOWN_MODE"); }
         }
         public bool BIND_USEAUDIO
         {
@@ -2427,7 +2544,7 @@ namespace WpfApp6.Model
             {
                 _BIND_ROUNDS_IN_RESULTS = value;
                 OnPropertyChanged("BIND_ROUNDS_IN_RESULTS");
-                BIND_ROUNDS_IN_RESULTS_FOR_PRINT = "V√Ωsledky " + value + " kola po skupin√°ch";
+                BIND_ROUNDS_IN_RESULTS_FOR_PRINT = "V˝sledky " + value + " kola po skupin·ch";
                 if (BIND_ROUNDS_IN_RESULTS > BIND_SQL_SOUTEZ_DELETES)
                 {
                     BIND_SKRTEJ_ENABLED = true;
@@ -2442,7 +2559,7 @@ namespace WpfApp6.Model
 
 
 
-        private string _BIND_ROUNDS_IN_RESULTS_FOR_PRINT = "V√Ωsledky 1 kola po skupin√°ch";
+        private string _BIND_ROUNDS_IN_RESULTS_FOR_PRINT = "V˝sledky 1 kola po skupin·ch";
         public string BIND_ROUNDS_IN_RESULTS_FOR_PRINT
         {
             get { return _BIND_ROUNDS_IN_RESULTS_FOR_PRINT; }
@@ -2484,7 +2601,7 @@ namespace WpfApp6.Model
                 SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='Rounds'");
                 if (value > BIND_SQL_SOUTEZ_ROUNDS_value)
                 {
-                    SQL_SAVESOUTEZDATA("insert into rounds (id,name,type,lenght,zadano) values (" + value + ",'kolo:a_" + value + "','auto',600,0);");
+                    SQL_SAVESOUTEZDATA("insert into rounds (name,type,lenght,zadano) values ('kolo:a_" + value + "','auto',600,0);");
 
                     for (int i = 1; i < BIND_SQL_SOUTEZ_GROUPS + 1; i++)
                     {
@@ -2532,7 +2649,7 @@ namespace WpfApp6.Model
                 //
                 if ((value * BIND_SQL_SOUTEZ_STARTPOINTS) >= BIND_POCETSOUTEZICICH)
                 {
-                    Console.WriteLine("vetsi nez mozno");
+                    DebugLogger.Log(DebugCategory.GENERAL, "vetsi nez mozno");
                     SQL_SAVESOUTEZDATA("delete from groups where groupnumber > " + value + " and type='auto';");
                     SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='Groups'");
                     BIND_SQL_SOUTEZ_GROUPS_value = value;
@@ -2544,7 +2661,7 @@ namespace WpfApp6.Model
                 }
                 else
                 {
-                    Console.WriteLine("mensi nez mozno");
+                    DebugLogger.Log(DebugCategory.GENERAL, "mensi nez mozno");
                     BIND_SQL_SOUTEZ_GROUPS_value = value + 1;
                     OnPropertyChanged("BIND_SQL_SOUTEZ_GROUPS");
 
@@ -2570,7 +2687,7 @@ namespace WpfApp6.Model
                 OnPropertyChanged("BIND_VYBRANEKOLOMENU"); 
                 OnPropertyChanged("BIND_SELECTED_ROUND_DESC"); 
                 OnPropertyChanged("BIND_SELECTED_GROUP_DESC"); 
-                Console.WriteLine("BIND_SELECTED_ROUND:" + BIND_SELECTED_ROUND);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_ROUND:" + BIND_SELECTED_ROUND);
                 FUNCTION_SACLOCK_SETTEXT(0,"R/G : " + BIND_SELECTED_ROUND + "/" + BIND_SELECTED_GROUP);
             }
         }
@@ -2578,13 +2695,13 @@ namespace WpfApp6.Model
         public int BIND_SELECTED_STARTPOINT
         {
             get { return _BIND_SELECTED_STARTPOINT; }
-            set { _BIND_SELECTED_STARTPOINT = value; OnPropertyChanged("BIND_SELECTED_STARTPOINT"); Console.WriteLine("BIND_SELECTED_STARTPOINT:" + BIND_SELECTED_STARTPOINT); }
+            set { _BIND_SELECTED_STARTPOINT = value; OnPropertyChanged("BIND_SELECTED_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_STARTPOINT:" + BIND_SELECTED_STARTPOINT); }
         }
 
         public int BIND_SELECTED_FINAL_STARTPOINT
         {
             get { return _BIND_SELECTED_FINAL_STARTPOINT; }
-            set { _BIND_SELECTED_FINAL_STARTPOINT = value; OnPropertyChanged("BIND_SELECTED_FINAL_STARTPOINT"); Console.WriteLine("BIND_SELECTED_FINAL_STARTPOINT:" + BIND_SELECTED_FINAL_STARTPOINT); }
+            set { _BIND_SELECTED_FINAL_STARTPOINT = value; OnPropertyChanged("BIND_SELECTED_FINAL_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_FINAL_STARTPOINT:" + BIND_SELECTED_FINAL_STARTPOINT); }
         }
 
 
@@ -2595,14 +2712,14 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_ROUND_ROUND
         {
             get { return _BIND_SCOREENTRY_ROUND_ROUND; }
-            set { _BIND_SCOREENTRY_ROUND_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_ROUND"); Console.WriteLine("BIND_SCOREENTRY_ROUND_ROUND:" + BIND_SCOREENTRY_ROUND_ROUND); }
+            set { _BIND_SCOREENTRY_ROUND_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_ROUND"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_ROUND_ROUND:" + BIND_SCOREENTRY_ROUND_ROUND); }
         }
 
         private int _BIND_SCOREENTRY_ROUND_GROUP;
         public int BIND_SCOREENTRY_ROUND_GROUP
         {
             get { return _BIND_SCOREENTRY_ROUND_GROUP; }
-            set { _BIND_SCOREENTRY_ROUND_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_GROUP"); Console.WriteLine("BIND_SCOREENTRY_ROUND_GROUP:" + BIND_SCOREENTRY_ROUND_GROUP); }
+            set { _BIND_SCOREENTRY_ROUND_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_GROUP"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_ROUND_GROUP:" + BIND_SCOREENTRY_ROUND_GROUP); }
         }
 
 
@@ -2610,7 +2727,7 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_ROUND_STARTPOINT
         {
             get { return _BIND_SCOREENTRY_ROUND_STARTPOINT; }
-            set { _BIND_SCOREENTRY_ROUND_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_STARTPOINT"); Console.WriteLine("BIND_SCOREENTRY_ROUND_STARTPOINT:" + BIND_SCOREENTRY_ROUND_STARTPOINT); }
+            set { _BIND_SCOREENTRY_ROUND_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_ROUND_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_ROUND_STARTPOINT:" + BIND_SCOREENTRY_ROUND_STARTPOINT); }
         }
 
 
@@ -2623,14 +2740,14 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_SELECTEDFINAL_ROUND
         {
             get { return _BIND_SCOREENTRY_SELECTEDFINAL_ROUND; }
-            set { _BIND_SCOREENTRY_SELECTEDFINAL_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_ROUND"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDFINAL_ROUND:" + BIND_SCOREENTRY_SELECTEDFINAL_ROUND); }
+            set { _BIND_SCOREENTRY_SELECTEDFINAL_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_ROUND"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDFINAL_ROUND:" + BIND_SCOREENTRY_SELECTEDFINAL_ROUND); }
         }
 
         private int _BIND_SCOREENTRY_SELECTEDFINAL_GROUP;
         public int BIND_SCOREENTRY_SELECTEDFINAL_GROUP
         {
             get { return _BIND_SCOREENTRY_SELECTEDFINAL_GROUP; }
-            set { _BIND_SCOREENTRY_SELECTEDFINAL_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_GROUP"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDFINAL_GROUP:" + BIND_SCOREENTRY_SELECTEDFINAL_GROUP); }
+            set { _BIND_SCOREENTRY_SELECTEDFINAL_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_GROUP"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDFINAL_GROUP:" + BIND_SCOREENTRY_SELECTEDFINAL_GROUP); }
         }
 
 
@@ -2638,7 +2755,7 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT
         {
             get { return _BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT; }
-            set { _BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT:" + BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT); }
+            set { _BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT:" + BIND_SCOREENTRY_SELECTEDFINAL_STARTPOINT); }
         }
 
 
@@ -2648,14 +2765,14 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_SELECTEDROUND_ROUND
         {
             get { return _BIND_SCOREENTRY_SELECTEDROUND_ROUND; }
-            set { _BIND_SCOREENTRY_SELECTEDROUND_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_ROUND"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDROUND_ROUND:" + BIND_SCOREENTRY_SELECTEDROUND_ROUND); }
+            set { _BIND_SCOREENTRY_SELECTEDROUND_ROUND = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_ROUND"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDROUND_ROUND:" + BIND_SCOREENTRY_SELECTEDROUND_ROUND); }
         }
 
         private int _BIND_SCOREENTRY_SELECTEDROUND_GROUP = 1;
         public int BIND_SCOREENTRY_SELECTEDROUND_GROUP
         {
             get { return _BIND_SCOREENTRY_SELECTEDROUND_GROUP; }
-            set { _BIND_SCOREENTRY_SELECTEDROUND_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_GROUP"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDROUND_GROUP:" + BIND_SCOREENTRY_SELECTEDROUND_GROUP); }
+            set { _BIND_SCOREENTRY_SELECTEDROUND_GROUP = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_GROUP"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDROUND_GROUP:" + BIND_SCOREENTRY_SELECTEDROUND_GROUP); }
         }
 
 
@@ -2663,7 +2780,7 @@ namespace WpfApp6.Model
         public int BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT
         {
             get { return _BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT; }
-            set { _BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT"); Console.WriteLine("BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT:" + BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT); }
+            set { _BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT = value; OnPropertyChanged("BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT:" + BIND_SCOREENTRY_SELECTEDROUND_STARTPOINT); }
         }
 
 
@@ -2672,7 +2789,7 @@ namespace WpfApp6.Model
         public int BIND_VIEWED_STARTPOINT
         {
             get { return _BIND_VIEWED_STARTPOINT; }
-            set { _BIND_VIEWED_STARTPOINT = value; OnPropertyChanged("BIND_VIEWED_STARTPOINT"); Console.WriteLine("BIND_VIEWED_STARTPOINT:" + BIND_VIEWED_STARTPOINT); }
+            set { _BIND_VIEWED_STARTPOINT = value; OnPropertyChanged("BIND_VIEWED_STARTPOINT"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_VIEWED_STARTPOINT:" + BIND_VIEWED_STARTPOINT); }
         }
 
 
@@ -2688,7 +2805,7 @@ namespace WpfApp6.Model
                 OnPropertyChanged("BIND_VYBRANEKOLOMENU"); 
                 OnPropertyChanged("BIND_SELECTED_ROUND_DESC"); 
                 OnPropertyChanged("BIND_SELECTED_GROUP_DESC"); 
-                Console.WriteLine("BIND_SELECTED_GROUP" + BIND_SELECTED_GROUP);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_GROUP" + BIND_SELECTED_GROUP);
                 //_serialPortWrite("AT1+TEXTT=1x,R/G:" + BIND_SELECTED_ROUND + "/" + BIND_SELECTED_GROUP, false);
                 FUNCTION_SACLOCK_SETTEXT(0, "R/G : " + BIND_SELECTED_ROUND + "/" + BIND_SELECTED_GROUP);
             }
@@ -2699,19 +2816,19 @@ namespace WpfApp6.Model
         public int BIND_VIEWED_ROUND
         {
             get { return BIND_VIEWED_ROUND_value; }
-            set { BIND_VIEWED_ROUND_value = value; OnPropertyChanged("BIND_VIEWED_ROUND"); Console.WriteLine("BIND_VIEWED_ROUND:" + BIND_VIEWED_ROUND); FUNCTION_SELECTED_ROUND_USERS(BIND_VIEWED_ROUND, BIND_VIEWED_GROUP); OnPropertyChanged("BIND_START_SELECTED_ROUND_GROUP"); }
+            set { BIND_VIEWED_ROUND_value = value; OnPropertyChanged("BIND_VIEWED_ROUND"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_VIEWED_ROUND:" + BIND_VIEWED_ROUND); FUNCTION_SELECTED_ROUND_USERS(BIND_VIEWED_ROUND, BIND_VIEWED_GROUP); OnPropertyChanged("BIND_START_SELECTED_ROUND_GROUP"); }
         }
 
         private int _BIND_SELECTED_FINAL_ROUND = 1;
         public int BIND_SELECTED_FINAL_ROUND
         {
             get {
-                Console.WriteLine("_BIND_SELECTED_FINAL_ROUND:" + _BIND_SELECTED_FINAL_ROUND);
+                DebugLogger.Log(DebugCategory.GENERAL, "_BIND_SELECTED_FINAL_ROUND:" + _BIND_SELECTED_FINAL_ROUND);
                 return _BIND_SELECTED_FINAL_ROUND;
             }
             set {
                 _BIND_SELECTED_FINAL_ROUND = value;
-                Console.WriteLine("BIND_SELECTED_FINAL_ROUND:" + BIND_SELECTED_FINAL_ROUND);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_FINAL_ROUND:" + BIND_SELECTED_FINAL_ROUND);
                 OnPropertyChanged("BIND_SELECTED_FINAL_ROUND");
                 OnPropertyChanged("BIND_SELECTED_FINAL_ROUND_DESC"); OnPropertyChanged("BIND_SELECTED_FINAL_GROUP_DESC");
             }
@@ -2722,13 +2839,13 @@ namespace WpfApp6.Model
         {
             get
             {
-                Console.WriteLine("_BIND_SELECTED_FINAL_GROUP:" + _BIND_SELECTED_FINAL_GROUP);
+                DebugLogger.Log(DebugCategory.GENERAL, "_BIND_SELECTED_FINAL_GROUP:" + _BIND_SELECTED_FINAL_GROUP);
                 return _BIND_SELECTED_FINAL_GROUP;
             }
             set
             {
                 _BIND_SELECTED_FINAL_GROUP = value;
-                Console.WriteLine("BIND_SELECTED_FINAL_GROUP:" + BIND_SELECTED_FINAL_GROUP);
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_SELECTED_FINAL_GROUP:" + BIND_SELECTED_FINAL_GROUP);
                 OnPropertyChanged("BIND_SELECTED_FINAL_GROUP");
                 OnPropertyChanged("BIND_SELECTED_FINAL_ROUND_DESC"); OnPropertyChanged("BIND_SELECTED_FINAL_GROUP_DESC");
             }
@@ -2745,7 +2862,14 @@ namespace WpfApp6.Model
         public int BIND_VIEWED_GROUP
         {
             get { return BIND_VIEWED_GROUP_value; }
-            set { BIND_VIEWED_GROUP_value = value; OnPropertyChanged("BIND_VIEWED_GROUP"); Console.WriteLine("BIND_VIEWED_GROUP" + BIND_VIEWED_GROUP); FUNCTION_SELECTED_ROUND_USERS(BIND_VIEWED_ROUND, BIND_VIEWED_GROUP); OnPropertyChanged("BIND_START_SELECTED_ROUND_GROUP"); }
+            set { 
+                if (value < 1) value = 1;
+                BIND_VIEWED_GROUP_value = value; 
+                OnPropertyChanged("BIND_VIEWED_GROUP"); 
+                DebugLogger.Log(DebugCategory.GENERAL, "BIND_VIEWED_GROUP" + BIND_VIEWED_GROUP); 
+                FUNCTION_SELECTED_ROUND_USERS(BIND_VIEWED_ROUND, BIND_VIEWED_GROUP); 
+                OnPropertyChanged("BIND_START_SELECTED_ROUND_GROUP"); 
+            }
         }
 
         public string BIND_START_SELECTED_ROUND_GROUP
@@ -2773,8 +2897,9 @@ namespace WpfApp6.Model
                 }
                 else
                 {
-                    Console.WriteLine("mensi nez mozno");
+                    DebugLogger.Log(DebugCategory.GENERAL, "mensi nez mozno");
                     BIND_SQL_SOUTEZ_STARTPOINTS_value = value + 1;
+                    SQL_SAVESOUTEZDATA("update contest set value='" + (value + 1) + "' where item='Startpoints'");
                     OnPropertyChanged("BIND_SQL_SOUTEZ_STARTPOINTS");
 
                 }
@@ -2790,7 +2915,11 @@ namespace WpfApp6.Model
         public int BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE
         {
             get { return BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE_value; }
-            set { BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE_value = value; OnPropertyChanged("BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE"); }
+            set { 
+                SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='Startpointsreserve'");
+                BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE_value = value; 
+                OnPropertyChanged("BIND_SQL_SOUTEZ_STARTPOINTS_RESERVE"); 
+            }
         }
 
 
@@ -2808,7 +2937,7 @@ namespace WpfApp6.Model
 
                 if (value > BIND_SQL_SOUTEZ_ROUNDSFINALE_value)
                 {
-                    SQL_SAVESOUTEZDATA("insert into final_rounds (id,name,type,lenght,zadano) values (" + value + ",'fin√°le:_" + value + "','auto',900,0);");
+                    SQL_SAVESOUTEZDATA("insert into final_rounds (name,type,lenght,zadano) values ('fin·le:_" + value + "','auto',900,0);");
                     //SQL_SAVESOUTEZDATA("insert into final_groups (id,name,type,lenght,zadano, masterround, groupnumber) values (null, 'autofinalgrp_1','auto',900,0, " + value + " ,1);");
 
                 }
@@ -2953,8 +3082,8 @@ namespace WpfApp6.Model
         private string _BIND_NEWCONTEST_COUNTRY = "CZE";
         public string BIND_NEWCONTEST_COUNTRY
         {
-            get { Console.WriteLine("BIND_NEWCONTEST_COUNTRY"); return _BIND_NEWCONTEST_COUNTRY; }
-            set { _BIND_NEWCONTEST_COUNTRY = value; OnPropertyChanged("BIND_NEWCONTEST_COUNTRY"); Console.WriteLine("BIND_NEWCONTEST_COUNTRY"); }
+            get { DebugLogger.Log(DebugCategory.GENERAL, "BIND_NEWCONTEST_COUNTRY"); return _BIND_NEWCONTEST_COUNTRY; }
+            set { _BIND_NEWCONTEST_COUNTRY = value; OnPropertyChanged("BIND_NEWCONTEST_COUNTRY"); DebugLogger.Log(DebugCategory.GENERAL, "BIND_NEWCONTEST_COUNTRY"); }
         }
 
 
@@ -3173,7 +3302,7 @@ namespace WpfApp6.Model
 
         public string BIND_SQL_SOUTEZ_TEPLOTA
         {
-            get { return BIND_SQL_SOUTEZ_TEPLOTA_value + "¬∞C"; }
+            get { return BIND_SQL_SOUTEZ_TEPLOTA_value + "∞C"; }
             set { SQL_SAVESOUTEZDATA("update contest set value='" + value + "' where item='Temperature'"); BIND_SQL_SOUTEZ_TEPLOTA_value = value; OnPropertyChanged("BIND_SQL_SOUTEZ_TEPLOTA"); }
         }
 
@@ -3422,11 +3551,11 @@ namespace WpfApp6.Model
                     _RPI_serialPort.Dispose();
                 }
 
-                Console.WriteLine("All timers, audio players, and serial ports stopped successfully");
+                DebugLogger.Log(DebugCategory.TIMER, "All timers, audio players, and serial ports stopped successfully");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error stopping timers: {ex.Message}");
+                DebugLogger.Log(DebugCategory.GENERAL, $"Error stopping timers: {ex.Message}");
             }
         }
 
@@ -3447,7 +3576,7 @@ namespace WpfApp6.Model
 
                     if (!File.Exists(dbPath))
                     {
-                        MessageBox.Show($"Datab√°zov√Ω soubor nebyl nalezen:\n{dbPath}", 
+                        MessageBox.Show($"Datab·zov˝ soubor nebyl nalezen:\n{dbPath}", 
                             "Chyba - Soubor nenalezen", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
@@ -3468,7 +3597,7 @@ namespace WpfApp6.Model
 
                     if (!File.Exists(dbPath))
                     {
-                        MessageBox.Show($"Datab√°zov√Ω soubor nebyl nalezen:\n{dbPath}", 
+                        MessageBox.Show($"Datab·zov˝ soubor nebyl nalezen:\n{dbPath}", 
                             "Chyba - Soubor nenalezen", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
@@ -3489,7 +3618,7 @@ namespace WpfApp6.Model
 
                     if (!File.Exists(dbPath))
                     {
-                        MessageBox.Show($"Datab√°zov√Ω soubor nebyl nalezen:\n{dbPath}", 
+                        MessageBox.Show($"Datab·zov˝ soubor nebyl nalezen:\n{dbPath}", 
                             "Chyba - Soubor nenalezen", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
@@ -3506,17 +3635,17 @@ namespace WpfApp6.Model
                     BIND_SQL_SOUTEZ_DBFILE = KTERADB;
                 }
 
-                Console.WriteLine("SQL_OPENCONNECTION [OPEN] : " + KTERADB);
+                DebugLogger.Log(DebugCategory.SQL, "SQL_OPENCONNECTION [OPEN] : " + KTERADB);
             }
             catch (DllNotFoundException dllEx)
             {
                 MessageBox.Show(
-                    "Chyb√≠ SQLite nativn√≠ knihovny (SQLite.Interop.dll).\n\n" +
-                    "≈òE≈†EN√ç:\n" +
-                    "1. P≈ôeinstalujte bal√≠ƒçek: System.Data.SQLite.Core\n" +
-                    "2. Zkontrolujte, ≈æe existuj√≠ slo≈æky x86 a x64 s SQLite.Interop.dll\n" +
-                    "3. Ujistƒõte se, ≈æe Platform Target je nastaven na x64 nebo x86\n\n" +
-                    $"Technick√° chyba: {dllEx.Message}",
+                    "ChybÌ SQLite nativnÌ knihovny (SQLite.Interop.dll).\n\n" +
+                    "ÿEäENÕ:\n" +
+                    "1. P¯einstalujte balÌËek: System.Data.SQLite.Core\n" +
+                    "2. Zkontrolujte, ûe existujÌ sloûky x86 a x64 s SQLite.Interop.dll\n" +
+                    "3. UjistÏte se, ûe Platform Target je nastaven na x64 nebo x86\n\n" +
+                    $"Technick· chyba: {dllEx.Message}",
                     "SQLite - Chyba knihoven",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -3524,22 +3653,22 @@ namespace WpfApp6.Model
             catch (SQLiteException sqlEx)
             {
                 MessageBox.Show(
-                    $"Chyba SQLite datab√°ze:\n{sqlEx.Message}\n\n" +
-                    $"Datab√°ze: {KTERADB}",
-                    "SQLite - Chyba datab√°ze",
+                    $"Chyba SQLite datab·ze:\n{sqlEx.Message}\n\n" +
+                    $"Datab·ze: {KTERADB}",
+                    "SQLite - Chyba datab·ze",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-                Console.WriteLine($"SQLite Error: {sqlEx.Message}");
+                DebugLogger.Log(DebugCategory.SQL, $"SQLite Error: {sqlEx.Message}");
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Neoƒçek√°van√° chyba p≈ôi otev√≠r√°n√≠ datab√°ze:\n{ex.Message}\n\n" +
-                    $"Datab√°ze: {KTERADB}",
+                    $"NeoËek·van· chyba p¯i otevÌr·nÌ datab·ze:\n{ex.Message}\n\n" +
+                    $"Datab·ze: {KTERADB}",
                     "Chyba",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-                Console.WriteLine($"Error in SQL_OPENCONNECTION: {ex.Message}\n{ex.StackTrace}");
+                DebugLogger.Log(DebugCategory.SQL, $"Error in SQL_OPENCONNECTION: {ex.Message}\n{ex.StackTrace}");
             }
         }
 
@@ -3551,7 +3680,7 @@ namespace WpfApp6.Model
 
             SQLiteCommand command = new SQLiteCommand(sqltext, DBSORG_Connection);
 
-            Console.WriteLine("SQL_SAVESORGDATA [SQL] : " + sqltext);
+            DebugLogger.Log(DebugCategory.SQL, "SQL_SAVESORGDATA [SQL] : " + sqltext);
 
             try
             {
@@ -3559,7 +3688,7 @@ namespace WpfApp6.Model
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_SAVESORGDATA [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_SAVESORGDATA [ERROR] : " + myException.Message + "\n");
             }
 
 
@@ -3576,14 +3705,14 @@ namespace WpfApp6.Model
 
             SQLiteCommand command = new SQLiteCommand(sqltext, DBSOUTEZ_Connection);
 
-            Console.WriteLine("SQL_SAVESOUTEZDATA [SQL] : " + sqltext);
+            DebugLogger.Log(DebugCategory.SQL, "SQL_SAVESOUTEZDATA [SQL] : " + sqltext);
             try
             {
                 command.ExecuteNonQuery();
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_SAVESOUTEZDATA [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_SAVESOUTEZDATA [ERROR] : " + myException.Message + "\n");
             }
 
         }
@@ -3653,7 +3782,7 @@ namespace WpfApp6.Model
 
 
 
-            Console.WriteLine("select rnd,groupnumber,g.* from matrix M left join groups G on M.rnd = G.masterround where M.rnd=" + kolo + " group by groupnumber;");
+            DebugLogger.Log(DebugCategory.GENERAL, "select rnd,groupnumber,g.* from matrix M left join groups G on M.rnd = G.masterround where M.rnd=" + kolo + " group by groupnumber;");
             List<TodoItem> test = new List<TodoItem>();
             List<TodoItem2> test2 = new List<TodoItem2>();
 
@@ -3670,12 +3799,12 @@ namespace WpfApp6.Model
                     string myreader = sqlite_datareader.GetString(3);
                     test.Add(new TodoItem() { Title = myreader, Completion = 45, items2 = test2 });
 
-                    Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + "kamulozitvysledek");
+                    DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + "kamulozitvysledek");
                 }
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("Message: " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.GENERAL, "Message: " + myException.Message + "\n");
 
             }
 
@@ -3700,7 +3829,7 @@ namespace WpfApp6.Model
 
 
 
-            Console.WriteLine("select * from matrix M left join users U on M.user = U.ID where rnd=" + kolo + " and grp=" + group + ";");
+            DebugLogger.Log(DebugCategory.GENERAL, "select * from matrix M left join users U on M.user = U.ID where rnd=" + kolo + " and grp=" + group + ";");
             List<TodoItem2> test2 = new List<TodoItem2>();
             SQLiteCommand command = new SQLiteCommand("select * from matrix M left join users U on M.user = U.ID where rnd = " + kolo + " and grp = " + group + "; ", DBSOUTEZ_Connection);
             SQLiteDataReader sqlite_datareader;
@@ -3714,14 +3843,14 @@ namespace WpfApp6.Model
                     int tmpid = sqlite_datareader.GetInt32(3);
                     int tmpstp = sqlite_datareader.GetInt32(2);
                     test2.Add(new TodoItem2() { name = tmpname, userid = tmpid, startpoint = sqlite_datareader.GetInt32(2).ToString(), startpoint_data = kolo + "_" + group + "_" + tmpstp + "_" + tmpid });
-                    Console.WriteLine("startpoint_data:" + kolo + "_" + group + "_" + tmpstp + "_" + tmpid);
+                    DebugLogger.Log(DebugCategory.GENERAL, "startpoint_data:" + kolo + "_" + group + "_" + tmpstp + "_" + tmpid);
 
-                    Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + tmpname + " >>>> " + "kamulozitvysledek");
+                    DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + tmpname + " >>>> " + "kamulozitvysledek");
                 }
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("Message: " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.GENERAL, "Message: " + myException.Message + "\n");
 
             }
 
@@ -3771,11 +3900,11 @@ namespace WpfApp6.Model
 
                 }
 
-                Console.WriteLine("SQL_CLOSECONNECTION [CLOSE] : " + KTERADB);
+                DebugLogger.Log(DebugCategory.SQL, "SQL_CLOSECONNECTION [CLOSE] : " + KTERADB);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"SQL_CLOSECONNECTION [ERROR] : {KTERADB} - {ex.Message}");
+                DebugLogger.Log(DebugCategory.SQL, $"SQL_CLOSECONNECTION [ERROR] : {KTERADB} - {ex.Message}");
             }
 
         }
@@ -3793,7 +3922,7 @@ namespace WpfApp6.Model
 
             SQLiteCommand command = new SQLiteCommand(sqltext, DBSORG_Connection);
 
-            Console.WriteLine("SQL_READSORGDATA [SQL] : " + sqltext + " >>>> " + kamulozitvysledek);
+            DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [SQL] : " + sqltext + " >>>> " + kamulozitvysledek);
 
 
             SQLiteDataReader sqlite_datareader;
@@ -3813,7 +3942,7 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "pozadi")
                     {
                         string myreader = sqlite_datareader.GetString(0);
-                        Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                         vysledek = myreader;
 
                         pouzitepozadi = Int32.Parse(vysledek);
@@ -3833,7 +3962,7 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "popredi")
                     {
                         string myreader = sqlite_datareader.GetString(0);
-                        Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                         vysledek = myreader;
 
                         pouzitabarva = Int32.Parse(vysledek);
@@ -3843,10 +3972,10 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "selectedsearch")
                     {
                         string myreader = sqlite_datareader.GetString(0);
-                        Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                         vysledek = myreader;
 
-                        Console.WriteLine("selectedsearch");
+                        DebugLogger.Log(DebugCategory.GENERAL, "selectedsearch");
                     }
 
 
@@ -4061,20 +4190,20 @@ namespace WpfApp6.Model
                     {
                         try
                         {
-                            Console.WriteLine("SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
+                            DebugLogger.Log(DebugCategory.SQL, "SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
 
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Int64))
                             {
                                 Int64 myreader = sqlite_datareader.GetInt64(0);
-                                Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Decimal))
                             {
                                 Decimal myreader = sqlite_datareader.GetDecimal(0);
-                                Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
@@ -4082,7 +4211,7 @@ namespace WpfApp6.Model
                             if (sqlite_datareader.GetFieldType(0) == typeof(Double))
                             {
                                 double myreader = sqlite_datareader.GetDouble(0);
-                                Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
@@ -4091,7 +4220,7 @@ namespace WpfApp6.Model
                             if (sqlite_datareader.GetFieldType(0) == typeof(string))
                             {
                                 string myreader = sqlite_datareader.GetString(0);
-                                Console.WriteLine("SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSORGDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader;
                             }
 
@@ -4109,7 +4238,7 @@ namespace WpfApp6.Model
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("Message: " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.GENERAL, "Message: " + myException.Message + "\n");
 
             }
 
@@ -4131,7 +4260,7 @@ namespace WpfApp6.Model
 
         public string SQL_READSOUTEZDATA_GETALL(string sqltext, string delimiter,string arraydelimiter, int pocetsloupcu, string starttag, string endtag)
         {
-            Console.WriteLine("SQL_READSOUTEZDATA_ALL [SQL] : " + sqltext );
+            DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA_ALL [SQL] : " + sqltext );
             string vysledek = "";
             SQLiteCommand command = new SQLiteCommand(sqltext, DBSOUTEZ_Connection);
 
@@ -4161,7 +4290,7 @@ namespace WpfApp6.Model
 
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_READSOUTEZDATA_ALL [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA_ALL [ERROR] : " + myException.Message + "\n");
             }
 
 
@@ -4206,7 +4335,7 @@ namespace WpfApp6.Model
 
             double _results_scoreompare_final = 1000 * BIND_SQL_SOUTEZ_ROUNDSFINALE;
 
-            Console.WriteLine("SQL_READSOUTEZDATA [SQL] : " + sqltext + " >>>> " + kamulozitvysledek);
+            DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [SQL] : " + sqltext + " >>>> " + kamulozitvysledek);
             string vysledek = "";
             SQLiteCommand command = new SQLiteCommand(sqltext, DBSOUTEZ_Connection);
 
@@ -4225,19 +4354,19 @@ namespace WpfApp6.Model
 
                         string rowValues = "";
 
-                        // Projdeme v≈°echny sloupce ve v√Ωsledku
+                        // Projdeme vöechny sloupce ve v˝sledku
                         for (int i = 0; i < sqlite_datareader.FieldCount; i++)
                         {
-                            // Z√≠sk√°me hodnotu aktu√°ln√≠ho sloupce jako ≈ôetƒõzec
-                            // Pou≈æijeme tern√°rn√≠ oper√°tor pro zjednodu≈°en√≠ k√≥du - pokud je hodnota null, vlo≈æ√≠me "null"
+                            // ZÌsk·me hodnotu aktu·lnÌho sloupce jako ¯etÏzec
+                            // Pouûijeme tern·rnÌ oper·tor pro zjednoduöenÌ kÛdu - pokud je hodnota null, vloûÌme "null"
                             string value = sqlite_datareader.IsDBNull(i) ? "null" : sqlite_datareader.GetValue(i).ToString();
 
-                            // P≈ôid√°me hodnotu do ≈ôetƒõzce s hodnotami ≈ô√°dku, oddƒõlen√© nap≈ô√≠klad ƒç√°rkou
+                            // P¯id·me hodnotu do ¯etÏzce s hodnotami ¯·dku, oddÏlenÈ nap¯Ìklad Ë·rkou
                             rowValues += value + (i < sqlite_datareader.FieldCount - 1 ? ", " : "");
                         }
 
-                        // Vyp√≠≈°eme hodnoty z aktu√°ln√≠ho ≈ô√°dku
-                        Console.WriteLine(rowValues);
+                        // VypÌöeme hodnoty z aktu·lnÌho ¯·dku
+                        DebugLogger.Log(DebugCategory.GENERAL, rowValues.ToString());
 
 
                         string jmeno = sqlite_datareader.GetString(1);
@@ -4256,14 +4385,14 @@ namespace WpfApp6.Model
 
                         string customagecat = Convert.ToString(sqlite_datareader.GetValue(13));
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + jmeno + " >>>> " + kamulozitvysledek);
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + prijmeni + " >>>> " + kamulozitvysledek);
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + country + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + jmeno + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + prijmeni + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + country + " >>>> " + kamulozitvysledek);
 
                         string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
                         var directory = System.IO.Path.GetDirectoryName(path);
                         string dataType = sqlite_datareader.GetDataTypeName(16);
-                        Console.WriteLine("Datov√Ω typ sloupce 17 je: " + dataType);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Datov˝ typ sloupce 17 je: " + dataType);
                         var player = new MODEL_Player()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -4335,7 +4464,7 @@ namespace WpfApp6.Model
 
                         };
 
-                        Console.WriteLine("AAAAAAAAAAAAAA" + SQL_READSOUTEZDATA("select prep from score where userid = " + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("userid")) + " and rnd=1", ""));
+                        DebugLogger.Log(DebugCategory.SQL, "AAAAAAAAAAAAAA" + SQL_READSOUTEZDATA("select prep from score where userid = " + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("userid")) + " and rnd=1", ""));
 
                         Players_Finalresults.Add(_Players_results);
                         _results_scoreompare = sqlite_datareader.GetDouble(sqlite_datareader.GetOrdinal("overalscore"));
@@ -4884,7 +5013,7 @@ namespace WpfApp6.Model
 
                         };
 
-                        Console.WriteLine("AAAAAAAAAAAAAA" + SQL_READSOUTEZDATA("select prep from score where userid = " + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("userid")) + " and rnd=1", ""));
+                        DebugLogger.Log(DebugCategory.SQL, "AAAAAAAAAAAAAA" + SQL_READSOUTEZDATA("select prep from score where userid = " + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("userid")) + " and rnd=1", ""));
 
 
 
@@ -4894,7 +5023,7 @@ namespace WpfApp6.Model
 
                         Players_Baseresults_Complete.Add(_Players_Baseresults_complete);
                         _results_scoreompare = sqlite_datareader.GetDouble(sqlite_datareader.GetOrdinal("overalscore_base"));
-                        Console.WriteLine("_results_scoreompare" + _results_scoreompare);
+                        DebugLogger.Log(DebugCategory.GENERAL, "_results_scoreompare" + _results_scoreompare);
                         _results_scoreompare_final = sqlite_datareader.GetDouble(sqlite_datareader.GetOrdinal("overalscore_fin"));
                         vysledek = kamulozitvysledek;
 
@@ -4969,7 +5098,7 @@ namespace WpfApp6.Model
                     }
                     if (kamulozitvysledek == "get_penalisationlocal")
                     {
-                        Console.WriteLine("PENLOCPENLOC");
+                        DebugLogger.Log(DebugCategory.GENERAL, "PENLOCPENLOC");
 
                         var _penalisation = new Timer_penalisation()
                         {
@@ -4981,12 +5110,12 @@ namespace WpfApp6.Model
                             DELETE_ALL = sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("delete_all")),
 
                         };
-                        Console.WriteLine("PENLOC" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("textvalue")));
+                        DebugLogger.Log(DebugCategory.SQL, "PENLOC" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("textvalue")));
                         BINDING_Timer_listofpenalisationlocal.Add(_penalisation);
                     }
                     if (kamulozitvysledek == "get_contest_sound_main")
                     {
-                        //Console.WriteLine("get_contest_sound_main");
+                        //DebugLogger.Log(DebugCategory.GENERAL, "get_contest_sound_main");
 
                         int i = MODEL_CONTEST_SOUNDS_MAIN.Count;
                         byte[] fileContent;
@@ -4998,7 +5127,7 @@ namespace WpfApp6.Model
                             var files = Directory.GetFiles("Audio\\FUNKYMODE\\", "*.wav");
                             var rndname = files[rand.Next(files.Length)];
                             fileContent = File.ReadAllBytes(rndname);
-                            Console.WriteLine("Random loaded FUNKY audio is:" + rndname);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Random loaded FUNKY audio is:" + rndname);
                         }
                         else
                         {
@@ -5009,7 +5138,7 @@ namespace WpfApp6.Model
 
                         maintimewaveout[i] = new WaveOutEvent();
                         maintimewaveout[i].Init(wav_maintime[i]);
-                        //Console.WriteLine("NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
+                        //DebugLogger.Log(DebugCategory.SQL, "NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
 
                         var _sound = new MODEL_CATEGORY_LANDING()
                         {
@@ -5021,12 +5150,12 @@ namespace WpfApp6.Model
                             TODEL = 0
                         };
 
-                        //Console.WriteLine("add to MODEL_CONTEST_SOUNDS_MAIN:" + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("second")));
+                        //DebugLogger.Log(DebugCategory.SQL, "add to MODEL_CONTEST_SOUNDS_MAIN:" + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("second")));
                         MODEL_CONTEST_SOUNDS_MAIN.Add(_sound);
                     }
                     if (kamulozitvysledek == "get_contest_sound_final_main")
                     {
-                        //Console.WriteLine("get_contest_sound_final_main");
+                        //DebugLogger.Log(DebugCategory.GENERAL, "get_contest_sound_final_main");
 
                         int i = MODEL_CONTEST_SOUNDS_FINAL_MAIN.Count;
 
@@ -5039,7 +5168,7 @@ namespace WpfApp6.Model
                             var files = Directory.GetFiles("Audio\\FUNKYMODE\\", "*.wav");
                             var rndname = files[rand.Next(files.Length)];
                             fileContent = File.ReadAllBytes(rndname);
-                            Console.WriteLine("Random loaded FUNKY audio is:" + rndname);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Random loaded FUNKY audio is:" + rndname);
                         }
                         else
                         {
@@ -5050,7 +5179,7 @@ namespace WpfApp6.Model
 
                         final_maintimewaveout[i] = new WaveOutEvent();
                         final_maintimewaveout[i].Init(wav_final_maintime[i]);
-                        //Console.WriteLine("FINALNANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
+                        //DebugLogger.Log(DebugCategory.SQL, "FINALNANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
 
                         var _sound = new MODEL_CATEGORY_LANDING()
                         {
@@ -5067,7 +5196,7 @@ namespace WpfApp6.Model
                     }
                     if (kamulozitvysledek == "get_contest_sound_prep")
                     {
-                        //Console.WriteLine("get_contest_sound_prep");
+                        //DebugLogger.Log(DebugCategory.GENERAL, "get_contest_sound_prep");
 
                         int i = MODEL_CONTEST_SOUNDS_PREP.Count;
 
@@ -5087,7 +5216,7 @@ namespace WpfApp6.Model
 
                         preptimewaveout[i] = new WaveOutEvent();
                         preptimewaveout[i].Init(wav_preptime[i]);
-                        //Console.WriteLine("NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
+                        //DebugLogger.Log(DebugCategory.SQL, "NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
 
                         var _sound = new MODEL_CATEGORY_LANDING()
                         {
@@ -5104,7 +5233,7 @@ namespace WpfApp6.Model
                     }
                     if (kamulozitvysledek == "get_contest_sound_final_prep")
                     {
-                        //Console.WriteLine("get_contest_sound_final_prep");
+                        //DebugLogger.Log(DebugCategory.GENERAL, "get_contest_sound_final_prep");
 
                         int i = MODEL_CONTEST_SOUNDS_FINAL_PREP.Count;
 
@@ -5124,7 +5253,7 @@ namespace WpfApp6.Model
 
                         final_preptimewaveout[i] = new WaveOutEvent();
                         final_preptimewaveout[i].Init(wav_final_preptime[i]);
-                        //Console.WriteLine("NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
+                        //DebugLogger.Log(DebugCategory.SQL, "NANAUDIO _ " + "Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + sqlite_datareader.GetString(sqlite_datareader.GetOrdinal("filename")) + ".wav");
 
                         var _sound = new MODEL_CATEGORY_LANDING()
                         {
@@ -5257,8 +5386,8 @@ namespace WpfApp6.Model
                     {
 
                         users_id_for_sound.Add(sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("ID")));
-                        Console.WriteLine("users_id_for_sound:" + users_id_for_sound.Count);
-                        Console.WriteLine("useridsound:" + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("ID")));
+                        DebugLogger.Log(DebugCategory.GENERAL, "users_id_for_sound:" + users_id_for_sound.Count);
+                        DebugLogger.Log(DebugCategory.SQL, "useridsound:" + sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("ID")));
                         vysledek = kamulozitvysledek;
 
                     }
@@ -5266,7 +5395,7 @@ namespace WpfApp6.Model
                     {
 
                         users_id_for_sound_final.Add(sqlite_datareader.GetInt32(sqlite_datareader.GetOrdinal("ID")));
-                        Console.WriteLine("users_id_for_sound_final:" + users_id_for_sound_final.Count);
+                        DebugLogger.Log(DebugCategory.GENERAL, "users_id_for_sound_final:" + users_id_for_sound_final.Count);
                         vysledek = kamulozitvysledek;
 
                     }
@@ -5337,7 +5466,7 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "get_player_selected")
                     {
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
 
                         var _player_selected = new MODEL_Player_selected()
                         {
@@ -5353,7 +5482,7 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "get_Player_Selected_Roundlist")
                     {
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
 
                         var _player_selected = new MODEL_Player_selected()
                         {
@@ -5370,7 +5499,7 @@ namespace WpfApp6.Model
                     {
 
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
 
 
 
@@ -5414,7 +5543,7 @@ namespace WpfApp6.Model
                     {
 
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
 
 
 
@@ -5438,7 +5567,7 @@ namespace WpfApp6.Model
                     {
 
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " >>>> " + kamulozitvysledek);
 
 
 
@@ -5461,7 +5590,7 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "get_groups")
                     {
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " AA>>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " AA>>>> " + kamulozitvysledek);
 
 
                         var groups = new MODEL_Contest_Groups()
@@ -5479,9 +5608,9 @@ namespace WpfApp6.Model
                     if (kamulozitvysledek == "get_final_groups")
                     {
 
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " AA>>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqltext + " AA>>>> " + kamulozitvysledek);
 
-                        if (int.Parse(SQL_READSOUTEZDATA("select count(id) from Groups_final where masterround=" + (BIND_SELECTED_FINAL_ROUND + 100), "")) > 0)
+                        if (int.Parse(SQL_READSOUTEZDATA("select count(name) from Groups_final where masterround=" + (BIND_SELECTED_FINAL_ROUND + 100), "")) > 0)
                         {
 
                             var groups = new MODEL_Contest_Groups()
@@ -5503,7 +5632,7 @@ namespace WpfApp6.Model
                     {
 
                         string teamname = sqlite_datareader.GetString(1);
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + teamname + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + teamname + " >>>> " + kamulozitvysledek);
                         var team = new MODEL_Team()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -5517,7 +5646,7 @@ namespace WpfApp6.Model
                     {
 
                         string username = sqlite_datareader.GetString(1);
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + username + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + username + " >>>> " + kamulozitvysledek);
                         var usrsintm = new MODEL_usersinteam()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -5531,7 +5660,7 @@ namespace WpfApp6.Model
                     {
 
                         string username = sqlite_datareader.GetString(1);
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + username + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + username + " >>>> " + kamulozitvysledek);
                         var usrsnotintm = new MODEL_usersnotinteam()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -5543,7 +5672,7 @@ namespace WpfApp6.Model
                     }
                     if (kamulozitvysledek == "get_agecategories")
                     {
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqlite_datareader.GetString(1) + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqlite_datareader.GetString(1) + " >>>> " + kamulozitvysledek);
                         var tmp_agecategories = new MODEL_Player_agecategories()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -5554,7 +5683,7 @@ namespace WpfApp6.Model
                     }
                     if (kamulozitvysledek == "get_customagecategories")
                     {
-                        Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + sqlite_datareader.GetString(1) + " >>>> " + kamulozitvysledek);
+                        DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + sqlite_datareader.GetString(1) + " >>>> " + kamulozitvysledek);
                         var tmp_agecategories = new MODEL_Player_agecategories()
                         {
                             ID = sqlite_datareader.GetInt32(0),
@@ -5565,8 +5694,8 @@ namespace WpfApp6.Model
 
 
 
-                        // P≈ôi naƒç√≠t√°n√≠ dat z datab√°ze byste naplnili idList IDƒçky
-                        customagecatidList.Add(sqlite_datareader.GetInt32(0)); // P≈ô√≠klad p≈ôid√°n√≠ ID, kter√© zaƒç√≠naj√≠ 5 a jdou v√Ω≈°e
+                        // P¯i naËÌt·nÌ dat z datab·ze byste naplnili idList IDËky
+                        customagecatidList.Add(sqlite_datareader.GetInt32(0)); // P¯Ìklad p¯id·nÌ ID, kterÈ zaËÌnajÌ 5 a jdou v˝öe
 
                     }
 
@@ -5574,20 +5703,20 @@ namespace WpfApp6.Model
                     {
                         try
                         {
-                            Console.WriteLine("SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
+                            DebugLogger.Log(DebugCategory.SQL, "SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
 
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Int64))
                             {
                                 Int64 myreader = sqlite_datareader.GetInt64(0);
-                                Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Decimal))
                             {
                                 Decimal myreader = sqlite_datareader.GetDecimal(0);
-                                Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
@@ -5595,7 +5724,7 @@ namespace WpfApp6.Model
                             if (sqlite_datareader.GetFieldType(0) == typeof(Double))
                             {
                                 double myreader = sqlite_datareader.GetDouble(0);
-                                Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader.ToString();
                             }
 
@@ -5604,7 +5733,7 @@ namespace WpfApp6.Model
                             if (sqlite_datareader.GetFieldType(0) == typeof(string))
                             {
                                 string myreader = sqlite_datareader.GetString(0);
-                                Console.WriteLine("SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [READ DATA] : " + myreader + " >>>> " + kamulozitvysledek);
                                 vysledek = myreader;
                             }
 
@@ -5620,7 +5749,7 @@ namespace WpfApp6.Model
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_READSOUTEZDATA [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [ERROR] : " + myException.Message + "\n");
             }
 
 
@@ -5651,25 +5780,25 @@ namespace WpfApp6.Model
                     {
                         List<string> rowValues = new List<string>();
 
-                        // Naƒçteme hodnoty jednotliv√Ωch sloupc≈Ø podle zadan√Ωch n√°zv≈Ø
+                        // NaËteme hodnoty jednotliv˝ch sloupc˘ podle zadan˝ch n·zv˘
                         foreach (string columnName in columnNames)
                         {
                             rowValues.Add(sqlite_datareader[columnName].ToString());
                         }
 
-                        // Spoj√≠me hodnoty do jednoho ≈ôetƒõzce oddƒõlen√©ho ƒç√°rkami
+                        // SpojÌme hodnoty do jednoho ¯etÏzce oddÏlenÈho Ë·rkami
                         string row = string.Join(";", rowValues);
                         vysledky.Add(row);
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine("Invalid data type: " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, "Invalid data type: " + ex.Message);
                     }
                 }
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_READSOUTEZDATA [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_READSOUTEZDATA [ERROR] : " + myException.Message + "\n");
             }
 
             return vysledky;
@@ -5678,7 +5807,7 @@ namespace WpfApp6.Model
         public string SQL_READTMPDATA(string sqltext)
         {
 
-            Console.WriteLine("SQL_READTMPZDATA [SQL] : " + sqltext);
+            DebugLogger.Log(DebugCategory.SQL, "SQL_READTMPZDATA [SQL] : " + sqltext);
             string vysledek = "";
             SQLiteCommand command = new SQLiteCommand(sqltext, TMP_Connection);
             SQLiteDataReader sqlite_datareader;
@@ -5691,20 +5820,20 @@ namespace WpfApp6.Model
                
                         try
                         {
-                            Console.WriteLine("SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
+                            DebugLogger.Log(DebugCategory.SQL, "SQL RETURN TYPE:" + sqlite_datareader.GetFieldType(0));
 
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Int64))
                             {
                                 long myreader = sqlite_datareader.GetInt64(0);
-                                Console.WriteLine("SQL_READTEMPDATA [READ DATA] : " + myreader );
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READTEMPDATA [READ DATA] : " + myreader );
                                 vysledek = myreader.ToString();
                             }
 
                             if (sqlite_datareader.GetFieldType(0) == typeof(Double))
                             {
                                 double myreader = sqlite_datareader.GetDouble(0);
-                                Console.WriteLine("SQL_READTEMPDATA [READ DATA] : " + myreader );
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READTEMPDATA [READ DATA] : " + myreader );
                                 vysledek = myreader.ToString();
                             }
 
@@ -5713,7 +5842,7 @@ namespace WpfApp6.Model
                             if (sqlite_datareader.GetFieldType(0) == typeof(string))
                             {
                                 string myreader = sqlite_datareader.GetString(0);
-                                Console.WriteLine("SQL_READTEMPDATA [READ DATA] : " + myreader );
+                                DebugLogger.Log(DebugCategory.SQL, "SQL_READTEMPDATA [READ DATA] : " + myreader );
                                 vysledek = myreader;
                             }
 
@@ -5729,7 +5858,7 @@ namespace WpfApp6.Model
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("SQL_READTEMPDATA [ERROR] : " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.SQL, "SQL_READTEMPDATA [ERROR] : " + myException.Message + "\n");
             }
 
 
@@ -5797,14 +5926,21 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                     FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, Math.Abs(MODEL_CONTEST_SOUNDS_MAIN[0].VALUE));
                     FUNCTION_CLOCK_SET_DIRECTION(2);
-                  
+
 
 
                 }
+                else if (MODEL_CONTEST_SOUNDS_MAIN[0].VALUE > 0)
+                {
+                    // MAIN countdown - zaËne od hodnoty a odpoËÌt·v· k 0
+                    BIND_TYPEOFCLOCK = "MAIN";
+                    BIND_LETOVYCAS_MAX = MODEL_CONTEST_SOUNDS_MAIN[0].VALUE;
+                }
                 else
                 {
+                    // MAIN standardnÌ Ëas (poËÌtat od nuly) = 600 sekund countdown
                     BIND_TYPEOFCLOCK = "MAIN";
-                    BIND_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME;
+                    BIND_LETOVYCAS_MAX = 600;
                 }
 
 
@@ -5812,7 +5948,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             else
             {
                 BIND_TYPEOFCLOCK = "MAIN";
-                BIND_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].BASEROUNDMAXTIME;
+                BIND_LETOVYCAS_MAX = 600;
             }
 
             clock_DYNAMIC_ROUNDGROUP_ACTUAL_create();
@@ -5823,7 +5959,15 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
 
-            BIND_LETOVYCAS = 0;
+            // NastavenÌ poË·teËnÌ hodnoty podle reûimu
+            if (BIND_CLOCK_COUNTDOWN_MODE || (MODEL_CONTEST_SOUNDS_MAIN.Count > 0 && MODEL_CONTEST_SOUNDS_MAIN[0].VALUE > 0))
+            {
+                BIND_LETOVYCAS = BIND_LETOVYCAS_MAX;
+            }
+            else
+            {
+                BIND_LETOVYCAS = 600;
+            }
             timer_main.Reset();
             MAIN_TIME_TIMER.Start();
             timer_main.Start();
@@ -5836,7 +5980,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 //FUNCTION_SACLOCK_STOPCOUNT(0);
                 FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, Math.Abs(MODEL_CONTEST_SOUNDS_MAIN[0].VALUE), false);
                 FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(18, 0, false);
-                   
+
                     if (BIND_PREPTIME_ISRUNNING is true)
                     {
                     //FUNCTION_SACLOCK_DELETE_CLOCK(1,true);
@@ -5855,9 +5999,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                     }
 
-              
 
 
+
+            }
+            else
+            {
+                // MAIN mode - natvrdo 600 sekund countdown
+                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 600, false);
+                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(18, 0, false); // parametr 18 = countdown
+                FUNCTION_CLOCK_SET_DIRECTION(2);
             }
 
             BIND_MAINTIME_ISRUNNING = true;
@@ -5889,17 +6040,24 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     BIND_TYPEOFCLOCK = "PRE_MAIN";
                     BIND_FINAL_LETOVYCAS_MAX = Math.Abs(MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE);
-                   
-                  
+
+
                         FUNCTION_CLOCK_SET_STOPWATCH_TIME(0, Math.Abs(MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE));
                         FUNCTION_CLOCK_SET_DIRECTION(2);
-                   
 
+
+                }
+                else if (MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE > 0)
+                {
+                    // MAIN countdown - zaËne od hodnoty a odpoËÌt·v· k 0
+                    BIND_TYPEOFCLOCK = "MAIN";
+                    BIND_FINAL_LETOVYCAS_MAX = MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE;
                 }
                 else
                 {
+                    // FINAL standardnÌ Ëas (poËÌtat od nuly) = 900 sekund countdown
                     BIND_TYPEOFCLOCK = "MAIN";
-                    BIND_FINAL_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].FINALROUNDMAXTIME;
+                    BIND_FINAL_LETOVYCAS_MAX = 900;
                 }
 
 
@@ -5907,7 +6065,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             else
             {
                 BIND_TYPEOFCLOCK = "MAIN";
-                BIND_FINAL_LETOVYCAS_MAX = MODEL_CONTEST_RULES[0].FINALROUNDMAXTIME;
+                BIND_FINAL_LETOVYCAS_MAX = 900;
             }
 
             clock_DYNAMIC_ROUNDGROUP_FINAL_ACTUAL_create();
@@ -5918,7 +6076,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (BIND_SQL_SOUTEZ_ROUNDSFINALE > 1)
                 {
-                    Console.WriteLine("BIND_SQL_SOUTEZ_ROUNDSFINALE " + BIND_SQL_SOUTEZ_ROUNDSFINALE);
+                    DebugLogger.Log(DebugCategory.SQL, "BIND_SQL_SOUTEZ_ROUNDSFINALE " + BIND_SQL_SOUTEZ_ROUNDSFINALE);
                     clock_DYNAMIC_COMPETITORS_FINAL_NEXT_create();
                 }
             }
@@ -5927,7 +6085,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (BIND_SQL_SOUTEZ_ROUNDSFINALE > 1)
                 {
-                    Console.WriteLine("BIND_SQL_SOUTEZ_ROUNDSFINALE " + BIND_SQL_SOUTEZ_ROUNDSFINALE);
+                    DebugLogger.Log(DebugCategory.SQL, "BIND_SQL_SOUTEZ_ROUNDSFINALE " + BIND_SQL_SOUTEZ_ROUNDSFINALE);
                     clock_DYNAMIC_COMPETITORS_FINAL_NEXT_create();
                 }
             }
@@ -5966,6 +6124,13 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
             }
+            else
+            {
+                // FINAL mode - natvrdo 900 sekund countdown
+                FUNCTION_SACLOCK_SETTIMETO_CLOCK(0, 900, false);
+                FUNCTION_SACLOCK_SETPARAMSTO_CLOCK(18, 0, false); // parametr 18 = countdown
+                FUNCTION_CLOCK_SET_DIRECTION(2);
+            }
 
 
 
@@ -5977,7 +6142,15 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             BIND_PREPTIME_ISRUNNING = false;
             BIND_PREPTIME_ISSTOPED = false;
 
-            BIND_FINAL_LETOVYCAS = 0;
+            // NastavenÌ poË·teËnÌ hodnoty podle reûimu
+            if (BIND_CLOCK_COUNTDOWN_MODE || (MODEL_CONTEST_SOUNDS_FINAL_MAIN.Count > 0 && MODEL_CONTEST_SOUNDS_FINAL_MAIN[0].VALUE > 0))
+            {
+                BIND_FINAL_LETOVYCAS = BIND_FINAL_LETOVYCAS_MAX;
+            }
+            else
+            {
+                BIND_FINAL_LETOVYCAS = 900;
+            }
             timer_final_main.Reset();
             MAIN_FINAL_TIME_TIMER.Start();
             timer_final_main.Start();
@@ -5994,6 +6167,10 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             timer_final_main.Stop();
             clock_DYNAMIC_ROUNDGROUP_ACTUAL_stop();
             clock_DYNAMIC_COMPETITORS_ACTUAL_stop();
+
+            // Smazat R/G text z LED hodin
+            FUNCTION_SACLOCK_SETTEXT(0, "");
+            DebugLogger.Log(DebugCategory.LED_CLOCK, "R/G text smaz·n z LED hodin p¯i zastavenÌ FINAL_MAIN timeru");
 
 
 
@@ -6045,14 +6222,18 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         public void clock_MAIN_stop()
         {
 
-           
+
             FUNCTION_CLOCK_SET_DIRECTION(0);
-          
+
 
             MAIN_TIME_TIMER.Stop ();
             timer_main.Stop ();
             clock_DYNAMIC_ROUNDGROUP_ACTUAL_stop();
             clock_DYNAMIC_COMPETITORS_ACTUAL_stop();
+
+            // Smazat R/G text z LED hodin
+            FUNCTION_SACLOCK_SETTEXT(0, "");
+            DebugLogger.Log(DebugCategory.LED_CLOCK, "R/G text smaz·n z LED hodin p¯i zastavenÌ MAIN timeru");
 
 
             
@@ -6473,6 +6654,30 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         }
 
 
+        // ***** ROUND BREAK TIMER (PAUZA MEZI KOLY) *****
+        public void clock_ROUND_BREAK_create()
+        {
+            ROUND_BREAK_TIMER.Tick += ROUND_BREAK_TIMER_Tick;
+            ROUND_BREAK_TIMER.Interval = new TimeSpan(0, 0, 0, 0, 100); // 100ms
+        }
+
+        public void clock_ROUND_BREAK_start()
+        {
+            _is_round_break_active = true;
+            timer_round_break.Reset();
+            timer_round_break.Start();
+            ROUND_BREAK_TIMER.Start();
+            DebugLogger.Log(DebugCategory.TIMER, "ROUND BREAK TIMER STARTED - Duration: " + _round_break_time_seconds + " seconds");
+        }
+
+        public void clock_ROUND_BREAK_stop()
+        {
+            _is_round_break_active = false;
+            ROUND_BREAK_TIMER.Stop();
+            timer_round_break.Stop();
+            DebugLogger.Log(DebugCategory.TIMER, "ROUND BREAK TIMER STOPPED");
+        }
+
 
         public void clock_FINAL_PREP_create()
         {
@@ -6655,7 +6860,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int x = 0; x < Players_Actual_Flying.Count; x++)
             {
-                Console.WriteLine(Players_Actual_Flying[x].ID);
+                DebugLogger.Log(DebugCategory.GENERAL, Players_Actual_Flying[x].ID.ToString());
                     int i = x+1;
                     if (File.Exists("Audio\\NAMES\\" + users_id_for_sound[x] + ".wav"))
                     {
@@ -6667,7 +6872,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                     }
 
-                    Console.WriteLine("Audio\\" + BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + users_id_for_sound[x] + ".wav");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Audio\\" + BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\" + users_id_for_sound[x] + ".wav");
                     wav_competitors_next[i] = new NAudio.Wave.WaveFileReader(new MemoryStream(fileContent));
                     wav_competitors_next[i].Position = 0;
                     competitorswav_next[i] = new WaveOutEvent();
@@ -6686,9 +6891,9 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void clock_DYNAMIC_COMPETITORS_NEXT_start()
         {
-            Console.WriteLine("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
-            Console.WriteLine(BIND_SELECTED_ROUND);
-            Console.WriteLine(BIND_SQL_SOUTEZ_ROUNDS);
+            DebugLogger.Log(DebugCategory.GENERAL, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+            DebugLogger.Log(DebugCategory.GENERAL, BIND_SELECTED_ROUND.ToString());
+            DebugLogger.Log(DebugCategory.SQL, BIND_SQL_SOUTEZ_ROUNDS.ToString());
 
             timer_DYNAMIC_COMPETITORS_NEXT.Reset();
             MAIN_DYNAMIC_COMPETITORS_NEXT_TIMER.Start();
@@ -6768,7 +6973,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         public void clock_DYNAMIC_COMPETITORS_FINAL_NEXT_create()
         {
 
-            Console.WriteLine("clock_DYNAMIC_COMPETITORS_FINAL_NEXT_create");
+            DebugLogger.Log(DebugCategory.TIMER, "clock_DYNAMIC_COMPETITORS_FINAL_NEXT_create");
             byte[] fileContent;
 
             fileContent = File.ReadAllBytes("Audio\\"+ BINDING_SoundList_languages[BINDING_SoundList_languages_index].SoundName + "\\competitors.wav");
@@ -6831,7 +7036,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void MAIN_TIME_TIMER_Tick(object sender, EventArgs e)
         {
-                BIND_LETOVYCAS = Convert.ToSingle(timer_main.Elapsed.TotalSeconds);
+                // VéDY countdown - odpoËÌt·v·me od nastavenÈ hodnoty (600 pro MAIN)
+                if (BIND_TYPEOFCLOCK == "MAIN")
+                {
+                    BIND_LETOVYCAS = BIND_LETOVYCAS_MAX - Convert.ToSingle(timer_main.Elapsed.TotalSeconds);
+                    if (BIND_LETOVYCAS < 0) BIND_LETOVYCAS = 0;
+                }
+                else
+                {
+                    BIND_LETOVYCAS = Convert.ToSingle(timer_main.Elapsed.TotalSeconds);
+                }
 
 
 
@@ -6865,7 +7079,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void MAIN_FINAL_TIME_TIMER_Tick(object sender, EventArgs e)
         {
-            BIND_FINAL_LETOVYCAS = Convert.ToSingle(timer_final_main.Elapsed.TotalSeconds);
+            // VéDY countdown - odpoËÌt·v·me od nastavenÈ hodnoty (900 pro FINAL)
+            if (BIND_TYPEOFCLOCK == "MAIN")
+            {
+                BIND_FINAL_LETOVYCAS = BIND_FINAL_LETOVYCAS_MAX - Convert.ToSingle(timer_final_main.Elapsed.TotalSeconds);
+                if (BIND_FINAL_LETOVYCAS < 0) BIND_FINAL_LETOVYCAS = 0;
+            }
+            else
+            {
+                BIND_FINAL_LETOVYCAS = Convert.ToSingle(timer_final_main.Elapsed.TotalSeconds);
+            }
         }
 
         public void PREP_TIME_TIMER_Tick(object sender, EventArgs e)
@@ -6879,6 +7102,37 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             BIND_FINAL_LETOVYCAS_PREP = Convert.ToSingle(timer_final_prep.Elapsed.TotalSeconds);
         }
 
+
+        public void ROUND_BREAK_TIMER_Tick(object sender, EventArgs e)
+        {
+            int elapsed_seconds = (int)timer_round_break.Elapsed.TotalSeconds;
+
+            DebugLogger.Log(DebugCategory.TIMER, "Round break: " + elapsed_seconds + " / " + _round_break_time_seconds);
+
+            // Pokud uplynula pauza, spustit prep Ëas pro dalöÌ kolo
+            if (elapsed_seconds >= _round_break_time_seconds)
+            {
+                clock_ROUND_BREAK_stop();
+
+                // Posunout na dalöÌ skupinu/kolo
+                int _tmp_newgroup = BIND_SELECTED_GROUP + 1;
+                int _tmp_newround = BIND_SELECTED_ROUND;
+
+                if (_tmp_newgroup > BIND_SQL_SOUTEZ_GROUPS) { _tmp_newgroup = 1; _tmp_newround += 1; }
+
+                if (_tmp_newround <= BIND_SQL_SOUTEZ_ROUNDS)
+                {
+                    BIND_SELECTED_GROUP = _tmp_newgroup;
+                    BIND_SELECTED_ROUND = _tmp_newround;
+                    FUNCTION_SELECTED_ROUND_FLYING_USERS(0, 0);
+
+                    DebugLogger.Log(DebugCategory.TIMER, "Round break finished - starting PREP time for round " + _tmp_newround + " group " + _tmp_newgroup);
+
+                    BIND_PREP_AUDIO_MAN_AUTO = false;
+                    clock_PREP_start();
+                }
+            }
+        }
 
 
 
@@ -6899,7 +7153,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_preroundgroup_actual = timer_dynamic_roundgroup_actual.Elapsed.Seconds;
                     playsound_by_time("roundgroup_actual", timer_dynamic_roundgroup_actual.Elapsed.Seconds);
                 }
-                Console.WriteLine(timer_dynamic_roundgroup_actual.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.GENERAL, timer_dynamic_roundgroup_actual.Elapsed.Seconds.ToString());
             }
         }
 
@@ -6922,7 +7176,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_preroundgroup_next = timer_dynamic_roundgroup_next.Elapsed.Seconds;
                     playsound_by_time("roundgroup_next", timer_dynamic_roundgroup_next.Elapsed.Seconds);
                 }
-                Console.WriteLine(timer_dynamic_roundgroup_next.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.GENERAL, timer_dynamic_roundgroup_next.Elapsed.Seconds.ToString());
             }
         }
 
@@ -6943,7 +7197,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_preroundgroup_actual = timer_dynamic_roundgroup_FINAL_actual.Elapsed.Seconds;
                     playsound_by_time("roundgroup_final_actual", timer_dynamic_roundgroup_FINAL_actual.Elapsed.Seconds);
                 }
-                Console.WriteLine(timer_dynamic_roundgroup_FINAL_actual.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.GENERAL, timer_dynamic_roundgroup_FINAL_actual.Elapsed.Seconds.ToString());
             }
         }
 
@@ -6966,7 +7220,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_preroundgroup_next = timer_dynamic_roundgroup_FINAL_next.Elapsed.Seconds;
                     playsound_by_time("roundgroup_final_next", timer_dynamic_roundgroup_FINAL_next.Elapsed.Seconds);
                 }
-                Console.WriteLine(timer_dynamic_roundgroup_FINAL_next.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.GENERAL, timer_dynamic_roundgroup_FINAL_next.Elapsed.Seconds.ToString());
             }
         }
 
@@ -6979,7 +7233,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (timer_DYNAMIC_COMPETITORS_ACTUAL.Elapsed.Seconds == Players_Actual_Flying.Count+1)
                 {
-                    Console.WriteLine("STOPPPP DYNAMIC COMPETITORS ACTUAL CLOCK");
+                    DebugLogger.Log(DebugCategory.TIMER, "STOPPPP DYNAMIC COMPETITORS ACTUAL CLOCK");
                     clock_DYNAMIC_COMPETITORS_ACTUAL_stop();
                     //clock_MAIN_start();
                 }
@@ -6989,7 +7243,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_precompetitors_actual = timer_DYNAMIC_COMPETITORS_ACTUAL.Elapsed.Seconds;
                     playsound_by_time("competitors_actual", timer_DYNAMIC_COMPETITORS_ACTUAL.Elapsed.Seconds);
                 }
-                Console.WriteLine("timer_DYNAMIC_COMPETITORS_ACTUAL:" + timer_DYNAMIC_COMPETITORS_ACTUAL.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.TIMER, "timer_DYNAMIC_COMPETITORS_ACTUAL:" + timer_DYNAMIC_COMPETITORS_ACTUAL.Elapsed.Seconds);
             }
         }
 
@@ -7004,7 +7258,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (timer_DYNAMIC_COMPETITORS_NEXT.Elapsed.Seconds == Players_Actual_Flying.Count + 1)
                 {
-                    Console.WriteLine("STOPPPP DYNAMIC COMPETITORS NEXT CLOCK");
+                    DebugLogger.Log(DebugCategory.TIMER, "STOPPPP DYNAMIC COMPETITORS NEXT CLOCK");
                     clock_DYNAMIC_COMPETITORS_NEXT_stop();
                     //clock_MAIN_start();
                 }
@@ -7014,7 +7268,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_precompetitors_next = timer_DYNAMIC_COMPETITORS_NEXT.Elapsed.Seconds;
                     playsound_by_time("competitors_next", timer_DYNAMIC_COMPETITORS_NEXT.Elapsed.Seconds);
                 }
-                Console.WriteLine("timer_DYNAMIC_COMPETITORS_NEXT:" + timer_DYNAMIC_COMPETITORS_NEXT.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.TIMER, "timer_DYNAMIC_COMPETITORS_NEXT:" + timer_DYNAMIC_COMPETITORS_NEXT.Elapsed.Seconds);
             }
         }
 
@@ -7026,7 +7280,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL.Elapsed.Seconds == Players_Actual_Final_Flying.Count + 1)
                 {
-                    Console.WriteLine("STOPPPP DYNAMIC COMPETITORS FINAL ACTUAL CLOCK");
+                    DebugLogger.Log(DebugCategory.TIMER, "STOPPPP DYNAMIC COMPETITORS FINAL ACTUAL CLOCK");
                     clock_DYNAMIC_COMPETITORS_FINAL_ACTUAL_stop();
                     //clock_MAIN_start();
                 }
@@ -7036,7 +7290,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_precompetitors_actual = timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL.Elapsed.Seconds;
                     playsound_by_time("competitors_final_actual", timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL.Elapsed.Seconds);
                 }
-                Console.WriteLine("timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL:" + timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.TIMER, "timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL:" + timer_DYNAMIC_COMPETITORS_FINAL_ACTUAL.Elapsed.Seconds);
             }
         }
 
@@ -7051,7 +7305,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 if (timer_DYNAMIC_COMPETITORS_FINAL_NEXT.Elapsed.Seconds == Players_Actual_Final_Flying.Count + 1)
                 {
-                    Console.WriteLine("STOPPPP DYNAMIC COMPETITORS NEXT CLOCK");
+                    DebugLogger.Log(DebugCategory.TIMER, "STOPPPP DYNAMIC COMPETITORS NEXT CLOCK");
                     clock_DYNAMIC_COMPETITORS_NEXT_FINAL_stop();
                     //clock_MAIN_start();
                 }
@@ -7061,7 +7315,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     lastsecond_precompetitors_next = timer_DYNAMIC_COMPETITORS_FINAL_NEXT.Elapsed.Seconds;
                     playsound_by_time("competitors_final_next", timer_DYNAMIC_COMPETITORS_FINAL_NEXT.Elapsed.Seconds);
                 }
-                Console.WriteLine("timer_DYNAMIC_COMPETITORS_NEXT:" + timer_DYNAMIC_COMPETITORS_FINAL_NEXT.Elapsed.Seconds);
+                DebugLogger.Log(DebugCategory.TIMER, "timer_DYNAMIC_COMPETITORS_NEXT:" + timer_DYNAMIC_COMPETITORS_FINAL_NEXT.Elapsed.Seconds);
             }
         }
 
@@ -7149,20 +7403,20 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         public void FUNCTION_LOAD_MATRIX_FILES()
         {
             string[] mArrayOfflags = new string[300];
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
             Listofmatrixes.Clear();
             draw_from_file_enabled = false;
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
 
             mArrayOfflags = Directory.GetFiles(directory +  "/Matrix/", "*" + BIND_SQL_SOUTEZ_ROUNDS+ "_" + BIND_SQL_SOUTEZ_GROUPS + "_" + BIND_SQL_SOUTEZ_STARTPOINTS + "*.*", SearchOption.TopDirectoryOnly);
-            Listofmatrixes.Add(new MatrixFiles() { Filename = "N√°hodn√° rotace SORG AIR", Autor = "SORG AIR", Info = "---", all = "N√°hodn√° rotace SORG AIR" });
+            Listofmatrixes.Add(new MatrixFiles() { Filename = "N·hodn· rotace SORG AIR", Autor = "SORG AIR", Info = "---", all = "N·hodn· rotace SORG AIR" });
             foreach (var file in mArrayOfflags)
             {
                 FileInfo info = new FileInfo(file);
                 string tmpautor = "autor";
                 string tmpinfo = "info";
-                Console.WriteLine(info.Name);
+                DebugLogger.Log(DebugCategory.GENERAL, info.Name);
 
                 string line = File.ReadLines(file).Skip(1).Take(1).First();
                 string[] words = line.Split(',');
@@ -7172,7 +7426,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 string tmpall = info.Name + " | " + tmpinfo + " | Autor: " + tmpautor;
                 Listofmatrixes.Add(new MatrixFiles() { Filename = Path.GetFileNameWithoutExtension(info.Name), Autor = tmpautor, Info = tmpinfo, all = tmpall });
                 //filewithmatrix.Items.Add(Path.GetFileNameWithoutExtension(info.Name));
-                Console.WriteLine("draw_from_file_enabled" + draw_from_file_enabled);
+                DebugLogger.Log(DebugCategory.GENERAL, "draw_from_file_enabled" + draw_from_file_enabled);
                 draw_from_file_enabled = true;
             }
 
@@ -7191,7 +7445,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
             MODEL_CONTESTS_FILES.Clear();
-            Console.WriteLine("Searching contests");
+            DebugLogger.Log(DebugCategory.GENERAL, "Searching contests");
 
             string[] mArrayOfcontests = new string[300];
 
@@ -7204,7 +7458,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
 
                 FileInfo info = new FileInfo(file);
-                Console.WriteLine("File " + info.Name);
+                DebugLogger.Log(DebugCategory.GENERAL, "File " + info.Name);
                 TMP_Connection = new SQLiteConnection("Data Source=" + directory + "/Data/" + info.Name + ";");
                 TMP_Connection.Open();
 
@@ -7238,28 +7492,22 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
             MODEL_CONTESTS_ONLINE.Clear();
-            Console.WriteLine("Searching online contests for category" + category);
+            DebugLogger.Log(DebugCategory.GENERAL, "Searching online contests for category" + category);
 
-            string[] mArrayOfcontests = new string[300];
-
-
-            string remoteUrl = "http://api.sorgair.com/api_listofcontests.php?cat="+category+"&lang="+language;
-            Console.WriteLine(remoteUrl);
-            HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
-            HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-            HttpWebRequest.DefaultCachePolicy = policy;
-
-            httpRequest.CachePolicy = policy;
-            WebResponse response = httpRequest.GetResponse();
-            StreamReader reader = new StreamReader(response.GetResponseStream());
-            string result = reader.ReadToEnd();
+            string remoteUrl = "http://api.sorgair.com/api_listofcontests.php?cat=" + category + "&lang=" + language;
+            DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
+            string result = GetHttpString(remoteUrl);
+            if (string.IsNullOrEmpty(result))
+            {
+                return;
+            }
 
 
         String[] spearator = {"<br>"};
         String[] strlist = result.Split(spearator,100,StringSplitOptions.None);
             foreach (String soutez in strlist)
             {
-                Console.WriteLine(soutez);
+                DebugLogger.Log(DebugCategory.GENERAL, soutez.ToString());
 
                 String[] spearator_sub = { "|" };
 
@@ -7293,6 +7541,133 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             OnPropertyChanged("MODEL_CONTESTS_ONLINE");
             //filewithmatrix.ItemsSource = Listofmatrixes;
 
+        }
+
+        // Centralized HTTP GET helper to ensure consistent headers, proxy and error logging
+        public string GetHttpString(string remoteUrl)
+        {
+            try
+            {
+                HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
+                HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
+                HttpWebRequest.DefaultCachePolicy = policy;
+                httpRequest.CachePolicy = policy;
+
+                httpRequest.Method = "GET";
+                httpRequest.Accept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+                httpRequest.UserAgent = "Mozilla/5.0 (Windows NT) SorgairClient/1.0";
+                httpRequest.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+
+                if (WebRequest.DefaultWebProxy != null)
+                {
+                    httpRequest.Proxy = WebRequest.DefaultWebProxy;
+                    try { httpRequest.Proxy.Credentials = CredentialCache.DefaultCredentials; } catch { }
+                }
+
+                try { httpRequest.Credentials = CredentialCache.DefaultCredentials; } catch { }
+
+                using (var response = (HttpWebResponse)httpRequest.GetResponse())
+                using (var reader = new StreamReader(response.GetResponseStream() ?? Stream.Null))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+            catch (WebException wex)
+            {
+                try
+                {
+                    if (wex.Response != null)
+                    {
+                        using (var resp = (HttpWebResponse)wex.Response)
+                        using (var sr = new StreamReader(resp.GetResponseStream() ?? Stream.Null))
+                        {
+                            var body = sr.ReadToEnd();
+                            DebugLogger.Log(DebugCategory.GENERAL, $"HTTP GET error for {remoteUrl}: {wex.Message}, Status: {(int)resp.StatusCode} {resp.StatusDescription}, Body: {body}");
+                        }
+                    }
+                    else
+                    {
+                        DebugLogger.Log(DebugCategory.GENERAL, $"HTTP GET error for {remoteUrl}: {wex.Message}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DebugLogger.Log(DebugCategory.GENERAL, "Error reading HTTP error response: " + ex.Message);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                DebugLogger.Log(DebugCategory.GENERAL, "HTTP GET unexpected error: " + ex.Message);
+                return null;
+            }
+        }
+
+        public string PostHttpString(string remoteUrl, string postData, string contentType = "application/x-www-form-urlencoded")
+        {
+            try
+            {
+                byte[] data = Encoding.UTF8.GetBytes(postData ?? string.Empty);
+                HttpWebRequest httpRequest = (HttpWebRequest)WebRequest.Create(remoteUrl);
+                HttpRequestCachePolicy policy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
+                HttpWebRequest.DefaultCachePolicy = policy;
+                httpRequest.CachePolicy = policy;
+
+                httpRequest.Method = "POST";
+                httpRequest.ContentType = contentType;
+                httpRequest.Accept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+                httpRequest.UserAgent = "Mozilla/5.0 (Windows NT) SorgairClient/1.0";
+                httpRequest.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                httpRequest.ContentLength = data.Length;
+
+                if (WebRequest.DefaultWebProxy != null)
+                {
+                    httpRequest.Proxy = WebRequest.DefaultWebProxy;
+                    try { httpRequest.Proxy.Credentials = CredentialCache.DefaultCredentials; } catch { }
+                }
+
+                try { httpRequest.Credentials = CredentialCache.DefaultCredentials; } catch { }
+
+                using (var requestStream = httpRequest.GetRequestStream())
+                {
+                    requestStream.Write(data, 0, data.Length);
+                }
+
+                using (var response = (HttpWebResponse)httpRequest.GetResponse())
+                using (var reader = new StreamReader(response.GetResponseStream() ?? Stream.Null))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+            catch (WebException wex)
+            {
+                try
+                {
+                    if (wex.Response != null)
+                    {
+                        using (var resp = (HttpWebResponse)wex.Response)
+                        using (var sr = new StreamReader(resp.GetResponseStream() ?? Stream.Null))
+                        {
+                            var body = sr.ReadToEnd();
+                            DebugLogger.Log(DebugCategory.GENERAL, $"HTTP POST error for {remoteUrl}: {wex.Message}, Status: {(int)resp.StatusCode} {resp.StatusDescription}, Body: {body}");
+                        }
+                    }
+                    else
+                    {
+                        DebugLogger.Log(DebugCategory.GENERAL, $"HTTP POST error for {remoteUrl}: {wex.Message}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DebugLogger.Log(DebugCategory.GENERAL, "Error reading HTTP POST error response: " + ex.Message);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                DebugLogger.Log(DebugCategory.GENERAL, "HTTP POST unexpected error: " + ex.Message);
+                return null;
+            }
         }
 
         public void FUNCTION_team_rename(string name, int id_team)
@@ -7474,7 +7849,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SCOREENTRY_LOAD_USERDATA(int rnd,int grp, int stp)
         {
-            Console.WriteLine("FUNCTION_SCOREENTRY_LOAD_USERDATA for rnd grp stp"+ rnd + "_" + grp + "_" + stp);
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SCOREENTRY_LOAD_USERDATA for rnd grp stp" + rnd + "_" + grp + "_" + stp);
             Player_Selected.Clear();
 
             //if (rnd == 0) { rnd = BIND_SCOREENTRY_SELECTEDROUND_ROUND; }
@@ -7494,12 +7869,12 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             int _tmppenlocid = int.Parse(SQL_READSOUTEZDATA("SELECT CASE WHEN (select count(pen1id) from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") =0  THEN -1 ELSE (select pen1id from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") END FROM score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
             int _tmppengloid = int.Parse(SQL_READSOUTEZDATA("SELECT CASE WHEN (select count(pen2id) from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") =0  THEN -1 ELSE (select pen2id from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") END FROM score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
 
-            Console.WriteLine("bind_scoreentry_selected_second" + bind_scoreentry_selected_second);
-            Console.WriteLine("bind_scoreentry_selected_minute" + bind_scoreentry_selected_minute);
+            DebugLogger.Log(DebugCategory.GENERAL, "bind_scoreentry_selected_second" + bind_scoreentry_selected_second);
+            DebugLogger.Log(DebugCategory.GENERAL, "bind_scoreentry_selected_minute" + bind_scoreentry_selected_minute);
 
             for (int i = 0; i < BINDING_Timer_listoflandings.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listoflandings[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listoflandings[i].VALUE.ToString());
                 if (BINDING_Timer_listoflandings[i].VALUE == _tmplandingid)
                 {
 
@@ -7510,7 +7885,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int i = 0; i < BINDING_Timer_listofpenalisationlocal.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listofpenalisationlocal[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationlocal[i].VALUE.ToString());
                 if (BINDING_Timer_listofpenalisationlocal[i].ID == _tmppenlocid)
                 {
 
@@ -7520,7 +7895,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int i = 0; i < BINDING_Timer_listofpenalisationglobal.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listofpenalisationglobal[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationglobal[i].VALUE.ToString());
                 if (BINDING_Timer_listofpenalisationglobal[i].ID == _tmppengloid)
                 {
 
@@ -7547,7 +7922,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             bind_scoreentry_fromroundlist_selected_minute = int.Parse(SQL_READSOUTEZDATA("SELECT CASE WHEN (select count(minutes) from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") =0  THEN -1 ELSE (select minutes from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") END FROM score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
             bind_scoreentry_fromroundlist_selected_second = int.Parse(SQL_READSOUTEZDATA("SELECT CASE WHEN (select count(seconds) from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") =0  THEN -1 ELSE (select seconds from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") END FROM score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
             bind_isnondeletable = bool.Parse(SQL_READSOUTEZDATA("SELECT nondeletable from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
-            Console.WriteLine("bind_isnondeletable" + bind_isnondeletable);
+            DebugLogger.Log(DebugCategory.GENERAL, "bind_isnondeletable" + bind_isnondeletable);
 
             int _tmplandingid_fromroundlist = int.Parse(SQL_READSOUTEZDATA("SELECT CASE WHEN (select count(landing) from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") =0  THEN -1 ELSE (select landing from score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp + ") END FROM score where rnd = " + rnd + " and grp = " + grp + " and stp = " + stp, ""));
 
@@ -7556,7 +7931,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int i = 0; i < BINDING_Timer_listoflandings.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listoflandings[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listoflandings[i].VALUE.ToString());
                 if (BINDING_Timer_listoflandings[i].VALUE == _tmplandingid_fromroundlist)
                 {
 
@@ -7567,7 +7942,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int i = 0; i < BINDING_Timer_listofpenalisationlocal.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listofpenalisationlocal[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationlocal[i].VALUE.ToString());
                 if (BINDING_Timer_listofpenalisationlocal[i].ID == _tmppenlocid_fromroundlist)
                 {
 
@@ -7577,7 +7952,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             for (int i = 0; i < BINDING_Timer_listofpenalisationglobal.Count; i++)
             {
-                Console.WriteLine(BINDING_Timer_listofpenalisationglobal[i].VALUE.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationglobal[i].VALUE.ToString());
                 if (BINDING_Timer_listofpenalisationglobal[i].ID == _tmppengloid_fromroundlist)
                 {
 
@@ -7592,7 +7967,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SCOREENTRY_SAVE_SCORE(int rnd, int grp, int stp, int usrid, int minutes, int seconds, int landing, int height, int pen1value, int pen1id, int pen2value, int pen2id, string rawscore, string prepscore, bool nondeletable, bool insertoninternet)
         {
-            Console.WriteLine("saving score");
+            DebugLogger.Log(DebugCategory.GENERAL, "saving score");
             SQL_SAVESOUTEZDATA("delete from score where rnd=" + rnd + " and grp=" + grp + " and stp=" + stp + ";");
             SQL_SAVESOUTEZDATA("insert INTO score (rnd, grp, stp, userid, minutes, seconds, landing, height, pen1value, pen1id, pen2value, pen2id, raw, prep, entered, nondeletable) VALUES(" + rnd + "," + grp + "," + stp + "," + usrid + "," + minutes + "," + seconds + "," + landing + "," + height + ", " + pen1value + ", " + pen1id + "," + pen2value + ", " + pen2id + ",'" + rawscore + "','" + prepscore + "', 'True','" + nondeletable + "');");
             if (insertoninternet == true)
@@ -7607,7 +7982,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 for (int i = 1; i < BIND_SQL_SOUTEZ_STARTPOINTSFINALE + 1; i++)
                 {
-                    Console.WriteLine(SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
+                    DebugLogger.Log(DebugCategory.SQL, SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
 
                     decimal _RAW = Decimal.Parse(SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
                     if (SQL_READSOUTEZDATA("select RECOUNTSCORETO1000 from rules", "") == "False")
@@ -7623,7 +7998,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
 
                     }
-                    Console.WriteLine("_PREPSCORE = " + _PREPSCORE);
+                    DebugLogger.Log(DebugCategory.GENERAL, "_PREPSCORE = " + _PREPSCORE);
                     string _PREPSCORE_STR = _PREPSCORE.ToString(new CultureInfo("en-US"));
                     SQL_SAVESOUTEZDATA("update score set prep = " + _PREPSCORE_STR + " where rnd = " + rnd + " and grp = " + grp + " and stp = " + i);
                     if (insertoninternet == true) 
@@ -7637,7 +8012,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 for (int i = 1; i < BIND_SQL_SOUTEZ_STARTPOINTS + 1; i++)
                 {
-                    Console.WriteLine(SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
+                    DebugLogger.Log(DebugCategory.SQL, SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
 
                     decimal _RAW = Decimal.Parse(SQL_READSOUTEZDATA("select raw FROM score s where s.rnd = " + rnd + " and s.grp = " + grp + " and s.stp = " + i, ""));
                     if (SQL_READSOUTEZDATA("select RECOUNTSCORETO1000 from rules", "") == "False")
@@ -7653,7 +8028,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
 
                     }
-                    Console.WriteLine("_PREPSCORE = " + _PREPSCORE);
+                    DebugLogger.Log(DebugCategory.GENERAL, "_PREPSCORE = " + _PREPSCORE);
                     string _PREPSCORE_STR = _PREPSCORE.ToString(new CultureInfo("en-US"));
                     SQL_SAVESOUTEZDATA("update score set prep = " + _PREPSCORE_STR + " where rnd = " + rnd + " and grp = " + grp + " and stp = " + i);
                     if (insertoninternet == true)
@@ -7671,8 +8046,8 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
             FUNCTION_CHECK_REFLY(rnd, grp);
-            Console.WriteLine("_PREPSCORE = " + _PREPSCORE);
-            Console.WriteLine("_PREPSCORE_ONLINE = " + _PREPSCORE);
+            DebugLogger.Log(DebugCategory.GENERAL, "_PREPSCORE = " + _PREPSCORE);
+            DebugLogger.Log(DebugCategory.GENERAL, "_PREPSCORE_ONLINE = " + _PREPSCORE);
 
         }
 
@@ -7756,7 +8131,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                "&nondeletable=" + nondeletable +
                "&skrtaci=0"
                ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
 
                 int maxRetries = 3;
                 int retryDelayMs = 1000;
@@ -7765,17 +8140,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     try
                     {
-                        using (var httpClient = new System.Net.Http.HttpClient())
+                        var response = await Task.Run(() => PostHttpString(remoteUrl, string.Empty));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            httpClient.Timeout = TimeSpan.FromSeconds(30);
-                            var response = await httpClient.GetStringAsync(remoteUrl);
-                            Console.WriteLine("Score sent successfully: " + response);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Score sent successfully: " + response);
                             return;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error sending score (attempt {attempt}/{maxRetries}): " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, $"Error sending score (attempt {attempt}/{maxRetries}): " + ex.Message);
 
                         if (attempt < maxRetries)
                         {
@@ -7784,7 +8158,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
                         else
                         {
-                            Console.WriteLine("Failed to send score after " + maxRetries + " attempts. Data: " + remoteUrl);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Failed to send score after " + maxRetries + " attempts. Data: " + remoteUrl);
                         }
                     }
                 }
@@ -7846,7 +8220,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                "&stp=" + stp +
                "&prep=" + prepscore
                ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
 
                 int maxRetries = 3;
                 int retryDelayMs = 1000;
@@ -7855,17 +8229,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     try
                     {
-                        using (var httpClient = new System.Net.Http.HttpClient())
+                        var response = await Task.Run(() => GetHttpString(remoteUrl));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            httpClient.Timeout = TimeSpan.FromSeconds(30);
-                            var response = await httpClient.GetStringAsync(remoteUrl);
-                            Console.WriteLine("Prepscore updated successfully: " + response);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Prepscore updated successfully: " + response);
                             return;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error updating prepscore (attempt {attempt}/{maxRetries}): " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, $"Error updating prepscore (attempt {attempt}/{maxRetries}): " + ex.Message);
 
                         if (attempt < maxRetries)
                         {
@@ -7874,7 +8247,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
                         else
                         {
-                            Console.WriteLine("Failed to update prepscore after " + maxRetries + " attempts.");
+                            DebugLogger.Log(DebugCategory.GENERAL, "Failed to update prepscore after " + maxRetries + " attempts.");
                         }
                     }
                 }
@@ -7937,7 +8310,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                    "&insorgid=" + userid +
                    "&skrtaci=" + skrtaci
                    ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
 
                 int maxRetries = 3;
                 int retryDelayMs = 1000;
@@ -7946,17 +8319,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     try
                     {
-                        using (var httpClient = new System.Net.Http.HttpClient())
+                        var response = await Task.Run(() => GetHttpString(remoteUrl));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            httpClient.Timeout = TimeSpan.FromSeconds(20);
-                            var response = await httpClient.GetStringAsync(remoteUrl);
-                            Console.WriteLine("Skrtaci updated successfully: " + response);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Skrtaci updated successfully: " + response);
                             return;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error updating skrtaci (attempt {attempt}/{maxRetries}): " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, $"Error updating skrtaci (attempt {attempt}/{maxRetries}): " + ex.Message);
 
                         if (attempt < maxRetries)
                         {
@@ -7965,7 +8337,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
                         else
                         {
-                            Console.WriteLine("Failed to update skrtaci after " + maxRetries + " attempts.");
+                            DebugLogger.Log(DebugCategory.GENERAL, "Failed to update skrtaci after " + maxRetries + " attempts.");
                         }
                     }
                 }
@@ -7990,7 +8362,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                    "&master_contest_sorgairidentifikator=" + idsouteze +
                    "&skrtaci=" + skrtaci
                    ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
 
                 int maxRetries = 3;
                 int retryDelayMs = 1000;
@@ -7999,17 +8371,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     try
                     {
-                        using (var httpClient = new System.Net.Http.HttpClient())
+                        var response = await Task.Run(() => GetHttpString(remoteUrl));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            httpClient.Timeout = TimeSpan.FromSeconds(20);
-                            var response = await httpClient.GetStringAsync(remoteUrl);
-                            Console.WriteLine("Skrtaci all updated successfully: " + response);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Skrtaci all updated successfully: " + response);
                             return;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error updating skrtaci all (attempt {attempt}/{maxRetries}): " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, $"Error updating skrtaci all (attempt {attempt}/{maxRetries}): " + ex.Message);
 
                         if (attempt < maxRetries)
                         {
@@ -8018,7 +8389,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
                         else
                         {
-                            Console.WriteLine("Failed to update skrtaci all after " + maxRetries + " attempts.");
+                            DebugLogger.Log(DebugCategory.GENERAL, "Failed to update skrtaci all after " + maxRetries + " attempts.");
                         }
                     }
                 }
@@ -8049,7 +8420,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                    "&stp=" + stp +
                    "&refly=" + refly
                    ;
-                Console.WriteLine(remoteUrl);
+                DebugLogger.Log(DebugCategory.GENERAL, remoteUrl.ToString());
 
                 int maxRetries = 3;
                 int retryDelayMs = 1000;
@@ -8058,22 +8429,21 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 {
                     try
                     {
-                        using (var httpClient = new System.Net.Http.HttpClient())
+                        var response = await Task.Run(() => GetHttpString(remoteUrl));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            httpClient.Timeout = TimeSpan.FromSeconds(20);
-                            var response = await httpClient.GetStringAsync(remoteUrl);
-                            Console.WriteLine("Refly updated successfully: " + response);
+                            DebugLogger.Log(DebugCategory.GENERAL, "Refly updated successfully: " + response);
 
-                            Console.WriteLine($"Content Master ID: {CONTENT_MASTER_ID}");
-                            Console.WriteLine($"Content Random ID: {CONTENT_RANDOM_ID}");
-                            Console.WriteLine($"Rnd: {rnd}");
-                            Console.WriteLine($"Grp: {grp}");
+                            DebugLogger.Log(DebugCategory.GENERAL, $"Content Master ID: {CONTENT_MASTER_ID}");
+                            DebugLogger.Log(DebugCategory.GENERAL, $"Content Random ID: {CONTENT_RANDOM_ID}");
+                            DebugLogger.Log(DebugCategory.GENERAL, $"Rnd: {rnd}");
+                            DebugLogger.Log(DebugCategory.GENERAL, $"Grp: {grp}");
                             return;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error updating refly (attempt {attempt}/{maxRetries}): " + ex.Message);
+                        DebugLogger.Log(DebugCategory.GENERAL, $"Error updating refly (attempt {attempt}/{maxRetries}): " + ex.Message);
 
                         if (attempt < maxRetries)
                         {
@@ -8082,7 +8452,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                         }
                         else
                         {
-                            Console.WriteLine("Failed to update refly after " + maxRetries + " attempts.");
+                            DebugLogger.Log(DebugCategory.GENERAL, "Failed to update refly after " + maxRetries + " attempts.");
                         }
                     }
                 }
@@ -8165,10 +8535,10 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             int vysledek = 0;
                 
             if (type_skupiny == "") {
-                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(id) from Groups where masterround =" + rnd, ""));
+                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(name) from Groups where masterround =" + rnd, ""));
             }
             else {
-                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(id) from Groups where masterround =" + rnd + "  and type='" + type_skupiny + "'", ""));
+                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(name) from Groups where masterround =" + rnd + "  and type='" + type_skupiny + "'", ""));
             }
 
 
@@ -8183,11 +8553,11 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             if (type_skupiny == "")
             {
-                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(id) from Groups_final where masterround =" + rnd, ""));
+                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(name) from Groups_final where masterround =" + rnd, ""));
             }
             else
             {
-                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(id) from Groups_final where masterround =" + rnd + "  and type='" + type_skupiny + "'", ""));
+                vysledek = int.Parse(SQL_READSOUTEZDATA("select count(name) from Groups_final where masterround =" + rnd + "  and type='" + type_skupiny + "'", ""));
             }
 
 
@@ -8211,17 +8581,17 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             string tmp_existujerefly = SQL_READSOUTEZDATA("select userid from refly where rnd_from=" + from_rnd + " and grp_from=" + from_grp + " and stp_from=" + from_stp + " ", "");
 
-            Console.WriteLine("ZJISTUJI REFLY PRO FROM:"+from_rnd+"/"+from_grp+"/"+from_stp);
+            DebugLogger.Log(DebugCategory.GENERAL, "ZJISTUJI REFLY PRO FROM:" + from_rnd+"/"+from_grp+"/"+from_stp);
 
 
 
             if (tmp_existujerefly == "")
             {
-                Console.WriteLine("refly neexistuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "refly neexistuje");
             }
             else
             {
-                Console.WriteLine("Refly existuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "Refly existuje");
 
                 int to_rnd = int.Parse(SQL_READSOUTEZDATA("select rnd_to from refly where rnd_from=" + from_rnd + " and grp_from=" + from_grp + " and stp_from=" + from_stp + " ", ""));
                 int to_grp = int.Parse(SQL_READSOUTEZDATA("select grp_to from refly where rnd_from=" + from_rnd + " and grp_from=" + from_grp + " and stp_from=" + from_stp + " ", ""));
@@ -8237,14 +8607,14 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 if (tmp_pocitat_jen_lepsi_vysledek == 0)
                 {
-                    Console.WriteLine("Tento v√Ωsledek m√° nastaveno ≈æe m√° poƒç√≠tat lep≈°√≠ v√Ωsledek");
-                    Console.WriteLine("Refly score z obou let≈Ø pro porovn√°n√≠ jsou:");
-                    Console.WriteLine(tmp_score1);
-                    Console.WriteLine(tmp_score2);
+                    DebugLogger.Log(DebugCategory.GENERAL, "Tento v˝sledek m· nastaveno ûe m· poËÌtat lepöÌ v˝sledek");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Refly score z obou let˘ pro porovn·nÌ jsou:");
+                    DebugLogger.Log(DebugCategory.GENERAL, tmp_score1.ToString());
+                    DebugLogger.Log(DebugCategory.GENERAL, tmp_score2.ToString());
 
                     if (tmp_score1 > tmp_score2)
                     {
-                        Console.WriteLine("zapisuji u score1 at se pocita, a score 2 at se nepocita");
+                        DebugLogger.Log(DebugCategory.GENERAL, "zapisuji u score1 at se pocita, a score 2 at se nepocita");
                         SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                         SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                         online_updaterefly(from_rnd, from_grp, from_stp, 0);
@@ -8253,7 +8623,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                     }
                     else
                     {
-                        Console.WriteLine("zapisuji u score1 at se nepocita, a score 2 at se pocita");
+                        DebugLogger.Log(DebugCategory.GENERAL, "zapisuji u score1 at se nepocita, a score 2 at se pocita");
                         SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                         SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                         online_updaterefly(from_rnd, from_grp, from_stp, 1);
@@ -8266,7 +8636,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 }
                 else
                 {
-                    Console.WriteLine("Ne≈ôe≈°it kter√Ω v√Ωsledek je lep≈°√≠. Poƒç√≠t√° se prostƒõ ten druh√Ω");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Ne¯eöit kter˝ v˝sledek je lepöÌ. PoËÌt· se prostÏ ten druh˝");
                     SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                     SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                     online_updaterefly(from_rnd, from_grp, from_stp, 1);
@@ -8283,17 +8653,17 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             string tmp_existujerefly = SQL_READSOUTEZDATA("select userid from refly where rnd_to=" + to_rnd + " and grp_to=" + to_grp + " and stp_to=" + to_stp + " ", "");
 
-            Console.WriteLine("ZJISTUJI REFLY PRO TO:" + to_rnd + "/" + to_grp + "/" + to_stp);
+            DebugLogger.Log(DebugCategory.GENERAL, "ZJISTUJI REFLY PRO TO:" + to_rnd + "/" + to_grp + "/" + to_stp);
 
 
 
             if (tmp_existujerefly == "")
             {
-                Console.WriteLine("refly neexistuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "refly neexistuje");
             }
             else
             {
-                Console.WriteLine("Refly existuje");
+                DebugLogger.Log(DebugCategory.GENERAL, "Refly existuje");
 
                 int from_rnd = int.Parse(SQL_READSOUTEZDATA("select rnd_from from refly where rnd_to=" + to_rnd + " and grp_to=" + to_grp + " and stp_to=" + to_stp + " ", ""));
                 int from_grp = int.Parse(SQL_READSOUTEZDATA("select grp_from from refly where rnd_to=" + to_rnd + " and grp_to=" + to_grp + " and stp_to=" + to_stp + " ", ""));
@@ -8309,20 +8679,20 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 if (tmp_pocitat_jen_lepsi_vysledek == 0)
                 {
-                    Console.WriteLine("Tento v√Ωsledek m√° nastaveno ≈æe m√° poƒç√≠tat lep≈°√≠ v√Ωsledek");
-                    Console.WriteLine("Refly score z obou let≈Ø pro porovn√°n√≠ jsou:");
-                    Console.WriteLine(tmp_score1);
-                    Console.WriteLine(tmp_score2);
+                    DebugLogger.Log(DebugCategory.GENERAL, "Tento v˝sledek m· nastaveno ûe m· poËÌtat lepöÌ v˝sledek");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Refly score z obou let˘ pro porovn·nÌ jsou:");
+                    DebugLogger.Log(DebugCategory.GENERAL, tmp_score1.ToString());
+                    DebugLogger.Log(DebugCategory.GENERAL, tmp_score2.ToString());
 
                     if (tmp_score1 > tmp_score2)
                     {
-                        Console.WriteLine("zapisuji u score1 at se pocita, a score 2 at se nepocita");
+                        DebugLogger.Log(DebugCategory.GENERAL, "zapisuji u score1 at se pocita, a score 2 at se nepocita");
                         SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                         SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                     }
                     else
                     {
-                        Console.WriteLine("zapisuji u score1 at se nepocita, a score 2 at se pocita");
+                        DebugLogger.Log(DebugCategory.GENERAL, "zapisuji u score1 at se nepocita, a score 2 at se pocita");
                         SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                         SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                     }
@@ -8332,7 +8702,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 }
                 else
                 {
-                    Console.WriteLine("Ne≈ôe≈°it kter√Ω v√Ωsledek je lep≈°√≠. Poƒç√≠t√° se prostƒõ ten druh√Ω");
+                    DebugLogger.Log(DebugCategory.GENERAL, "Ne¯eöit kter˝ v˝sledek je lepöÌ. PoËÌt· se prostÏ ten druh˝");
                     SQL_SAVESOUTEZDATA("update score set refly='True' where rnd=" + from_rnd + " and grp=" + from_grp + " and stp=" + from_stp);
                     SQL_SAVESOUTEZDATA("update score set refly='False' where rnd=" + to_rnd + " and grp=" + to_grp + " and stp=" + to_stp);
                 }
@@ -8369,7 +8739,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
             }
-            else //toto se u≈æ nepouziva, nahrazeno FUNCTION_CHECK_ENTERED_ALL
+            else //toto se uû nepouziva, nahrazeno FUNCTION_CHECK_ENTERED_ALL
             {
                 string tmp_celkem_vgroupe = SQL_READSOUTEZDATA("select (select count(entered) from score where rnd=" + rnd + " and grp = " + grp + " and userid>0) celkem", "");
                 string tmp_zadano_vgroupe = SQL_READSOUTEZDATA("select (select count(entered) from score where rnd=" + rnd + " and grp = " + grp + " and entered = 'True' and userid>0) zadano", "");
@@ -8530,8 +8900,8 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             FUNCTION_ROUNDS_LOAD_GROUPS(BIND_VIEWED_ROUND);
             MODEL_CONTEST_ROUNDS[0].ISSELECTED = "selected";
             MODEL_CONTEST_GROUPS[0].ISSELECTED = "selected";
-            BIND_NEXTROUND_TEXT = "Vybrat dal≈°√≠ let : 1 / 2";
-            BIND_PREWROUND_TEXT = "≈Ω√°dn√Ω p≈ôedchoz√≠ let neexistuje";
+            BIND_NEXTROUND_TEXT = "Vybrat dalöÌ let : 1 / 2";
+            BIND_PREWROUND_TEXT = "é·dn˝ p¯edchozÌ let neexistuje";
 
 
         }
@@ -8567,7 +8937,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 for (int r = 0; r < BIND_SQL_SOUTEZ_ROUNDSFINALE; r++)
                 {
-                    SQL_SAVESOUTEZDATA("insert into groups_final (id,name,type,lenght,zadano, masterround, groupnumber) values (null, 'Fin√°le:" + (r+1) + "','final',600,0, " + (r+101) + " ,1);");
+                    SQL_SAVESOUTEZDATA("insert into groups_final (id,name,type,lenght,zadano, masterround, groupnumber) values (null, 'Fin·le:" + (r+1) + "','final',600,0, " + (r+101) + " ,1);");
 
 
                     for (int c = 0; c < BIND_SQL_SOUTEZ_STARTPOINTSFINALE; c++)
@@ -8682,7 +9052,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
 
                 ID = 1,
-                CATEGORY = "V≈°echny staty",
+                CATEGORY = "Vöechny staty",
                 ADRESS = "ALL"
             };
 
@@ -8691,7 +9061,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
 
                 ID = 2,
-                CATEGORY = "ƒåesko",
+                CATEGORY = "»esko",
                 ADRESS = "CZE"
             };
 
@@ -8759,7 +9129,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SELECTED_ROUND_FLYING_USERS(int rnd, int grp)
         {
-            Console.WriteLine("YYYYYYYYYYYYYYYYYYYYYYYY");
+            DebugLogger.Log(DebugCategory.GENERAL, "YYYYYYYYYYYYYYYYYYYYYYYY");
 
             if (rnd == 0) { rnd = BIND_SELECTED_ROUND; }
             if (grp == 0) { grp = BIND_SELECTED_GROUP; }
@@ -8791,7 +9161,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SELECTED_FINAL_ROUND_USERS(int rnd, int grp)
         {
-            Console.WriteLine("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
+            DebugLogger.Log(DebugCategory.GENERAL, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX");
             if (rnd == 0) { rnd = BIND_SELECTED_FINAL_ROUND; }
             if (grp == 0) { grp = BIND_SELECTED_GROUP; }
             Players_Actual_Final_Flying.Clear();
@@ -9118,7 +9488,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_LOAD_TIMERS_MINUTES()
         {
-            Console.WriteLine("MINUTES");
+            DebugLogger.Log(DebugCategory.GENERAL, "MINUTES");
             BINDING_Timer_listofminutes.Clear();
 
             for (int i = 0; i < 16; i++)
@@ -9131,7 +9501,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_LOAD_TIMERS_SECONDS()
         {
-            Console.WriteLine("SECONDS");
+            DebugLogger.Log(DebugCategory.GENERAL, "SECONDS");
             BINDING_Timer_listofseconds.Clear();
 
             for (int i = 0; i < 60; i++)
@@ -9144,7 +9514,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_LOAD_TIMERS_HEIGHT()
         {
-            Console.WriteLine("HEIGHT");
+            DebugLogger.Log(DebugCategory.GENERAL, "HEIGHT");
             BINDING_Timer_listofheights.Clear();
 
             for (int i = 0; i < 1000; i++)
@@ -9194,7 +9564,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_LOAD_TIMERS_LANDINGS()
         {
-            Console.WriteLine("HEIGHT");
+            DebugLogger.Log(DebugCategory.GENERAL, "HEIGHT");
             BINDING_Timer_listoflandings.Clear();
 
             SQL_READSOUTEZDATA("select * from Landings order by id asc", "get_landings");
@@ -9204,12 +9574,12 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADSOUNDLIST()
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADSOUNDLIST");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADSOUNDLIST");
             BINDING_SoundList.Clear();
             SQL_READSOUTEZDATA("select * from soundlist order by id asc", "get_contest_soundlist");
 
 
-            Console.WriteLine("BINDING_SoundList" + BINDING_SoundList.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "BINDING_SoundList" + BINDING_SoundList.Count);
             if (BIND_AUDIO_SELECTEDBASESOUND_INDEX > (BINDING_SoundList.Count - 1)) { BIND_AUDIO_SELECTEDBASESOUND_INDEX = 0; }
             if (BIND_AUDIO_SELECTEDPREPFINALSOUND_INDEX > (BINDING_SoundList.Count - 1)) { BIND_AUDIO_SELECTEDPREPFINALSOUND_INDEX = 0; }
             FUNCTION_SOUND_LOADSELECTEDSOUND_MAIN(BINDING_SoundList[BIND_AUDIO_SELECTEDBASESOUND_INDEX].Id);
@@ -9222,7 +9592,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADAUDIO_LANGUAGE()
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADAUDIO_LANGUAGE");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADAUDIO_LANGUAGE");
             BINDING_SoundList_languages.Clear();
             //SQL_READSOUTEZDATA("select * from soundlist order by id asc", "get_contest_soundlist");
 
@@ -9234,16 +9604,16 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             try
             {
                 string[] dirs = Directory.GetDirectories(directory + "/Audio/", "*", SearchOption.TopDirectoryOnly);
-                Console.WriteLine("The number of directories starting with p is {0}.", dirs.Length);
+                DebugLogger.Log(DebugCategory.GENERAL, "The number of directories starting with p is {0}.", dirs.Length);
                 int i = 0;
                 foreach (string dir in dirs)
                 {
 
                     var dirx = new DirectoryInfo(dir);
                     var dirName = dirx.Name;
-                    Console.WriteLine("dirName");
-                    Console.WriteLine(dirx.FullName);
-                    Console.WriteLine(dirx.Name);
+                    DebugLogger.Log(DebugCategory.GENERAL, "dirName");
+                    DebugLogger.Log(DebugCategory.GENERAL, dirx.FullName);
+                    DebugLogger.Log(DebugCategory.GENERAL, dirx.Name);
 
                     if (dirName != "FUNKYMODE" && dirName != "NAMES")
                     {
@@ -9254,7 +9624,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                             SoundName = dirName
                         };
                         BINDING_SoundList_languages.Add(_sndlst);
-                        Console.WriteLine("adding BINDING_SoundList_languages:"+ dirName);
+                        DebugLogger.Log(DebugCategory.GENERAL, "adding BINDING_SoundList_languages:" + dirName);
                     }
 
                 }
@@ -9263,7 +9633,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             catch (Exception e)
             {
-                Console.WriteLine("The process failed: {0}", e.ToString());
+                DebugLogger.Log(DebugCategory.GENERAL, "The process failed: {0}", e.ToString());
             }
 
             if (BINDING_SoundList_languages_index >= BINDING_SoundList_languages.Count())
@@ -9277,7 +9647,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADSELECTEDSOUND_MAIN(int soundlistid)
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADSELECTEDSOUND_MAIN");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADSELECTEDSOUND_MAIN");
             MODEL_CONTEST_SOUNDS_MAIN.Clear();
             SQL_READSOUTEZDATA("select * from sounds where id = '"+ soundlistid + "' order by second asc", "get_contest_sound_main");
             BIND_AUDIO_INFO = BINDING_SoundList[BIND_AUDIO_SELECTEDBASESOUND_INDEX].SoundName;
@@ -9286,7 +9656,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADSELECTEDSOUND_PREP(int soundlistid)
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADSELECTEDSOUND_PREP");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADSELECTEDSOUND_PREP");
             MODEL_CONTEST_SOUNDS_PREP.Clear();
             SQL_READSOUTEZDATA("select * from sounds where id = '" + soundlistid + "' order by second asc", "get_contest_sound_prep");
             BIND_AUDIO_PREP_INFO = BINDING_SoundList[BIND_AUDIO_SELECTEDPREPSOUND_INDEX].SoundName;
@@ -9296,7 +9666,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_MAIN(int soundlistid)
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_MAIN");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_MAIN");
             MODEL_CONTEST_SOUNDS_FINAL_MAIN.Clear();
             SQL_READSOUTEZDATA("select * from sounds where id = '" + soundlistid + "' order by second asc", "get_contest_sound_final_main");
             BIND_AUDIO_FINAL_INFO = BINDING_SoundList[BIND_AUDIO_SELECTEDFINALSOUND_INDEX].SoundName;
@@ -9305,7 +9675,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_PREP(int soundlistid)
         {
-            Console.WriteLine("FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_PREP");
+            DebugLogger.Log(DebugCategory.GENERAL, "FUNCTION_SOUND_LOADSELECTEDSOUND_FINAL_PREP");
             MODEL_CONTEST_SOUNDS_FINAL_PREP.Clear();
             SQL_READSOUTEZDATA("select * from sounds where id = '" + soundlistid + "' order by second asc", "get_contest_sound_final_prep");
             BIND_AUDIO_FINAL_PREP_INFO = BINDING_SoundList[BIND_AUDIO_SELECTEDPREPFINALSOUND_INDEX].SoundName;
@@ -9316,20 +9686,20 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
         public void FUNCTION_LOAD_TIMERS_PENALISATIONLOCAL()
         {
-            Console.WriteLine("PENALISATIONLOCAL");
+            DebugLogger.Log(DebugCategory.GENERAL, "PENALISATIONLOCAL");
             BINDING_Timer_listofpenalisationlocal.Clear();
 
             SQL_READSOUTEZDATA("select * from Penalisations order by id asc", "get_penalisationlocal");
-            Console.WriteLine(BINDING_Timer_listofpenalisationlocal.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationlocal.Count.ToString());
         }
 
         public void FUNCTION_LOAD_TIMERS_PENALISATIOGLOBAL()
         {
-            Console.WriteLine("PENALISATIONGLOBAL");
+            DebugLogger.Log(DebugCategory.GENERAL, "PENALISATIONGLOBAL");
             BINDING_Timer_listofpenalisationglobal.Clear();
 
             SQL_READSOUTEZDATA("select * from Penalisationsglobal order by id asc", "get_penalisationglobal");
-            Console.WriteLine(BINDING_Timer_listofpenalisationglobal.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, BINDING_Timer_listofpenalisationglobal.Count.ToString());
 
         }
 
@@ -9362,9 +9732,9 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             if (_tmp_selected_group_up > FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(_tmp_selected_round_up, "", false)) { _tmp_selected_group_up = 1; _tmp_selected_round_up += 1; }
             if (_tmp_selected_group_down < 1) {
-                Console.WriteLine("TADY TADY");
-                Console.WriteLine("_tmp_newgroup:" + _tmp_newgroup);
-                Console.WriteLine("_tmp_newround:" + _tmp_newround);
+                DebugLogger.Log(DebugCategory.GENERAL, "TADY TADY");
+                DebugLogger.Log(DebugCategory.GENERAL, "_tmp_newgroup:" + _tmp_newgroup);
+                DebugLogger.Log(DebugCategory.GENERAL, "_tmp_newround:" + _tmp_newround);
                 _tmp_selected_round_down -= 1;
                  _tmp_selected_group_down = FUNCTION_KOLIK_JE_SKUPIN_V_KOLE(_tmp_selected_round_down, "", false); 
                 
@@ -9402,9 +9772,9 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 BIND_NEXTROUND_TEXT = Lang.next_flight+ " : " + _tmp_selected_round_up + " / " + _tmp_selected_group_up;
             }
 
-            Console.WriteLine("_tmp_selected_round_down" + _tmp_selected_round_down);
-            Console.WriteLine("_tmp_newgroup" + _tmp_newgroup);
-            Console.WriteLine("_tmp_selected_group_down" + _tmp_selected_group_down);
+            DebugLogger.Log(DebugCategory.GENERAL, "_tmp_selected_round_down" + _tmp_selected_round_down);
+            DebugLogger.Log(DebugCategory.GENERAL, "_tmp_newgroup" + _tmp_newgroup);
+            DebugLogger.Log(DebugCategory.GENERAL, "_tmp_selected_group_down" + _tmp_selected_group_down);
 
 
 
@@ -9473,12 +9843,12 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             {
                 VERZE_DB_SOUBORU = _VERZE_DB_SOUBORU;
             }
-            Console.WriteLine("VERZE_DB_SOUBORU:" + VERZE_DB_SOUBORU);
-            Console.WriteLine("BIND_VERZE_SORGU:" + System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString());
+            DebugLogger.Log(DebugCategory.GENERAL, "VERZE_DB_SOUBORU:" + VERZE_DB_SOUBORU);
+            DebugLogger.Log(DebugCategory.GENERAL, "BIND_VERZE_SORGU:" + System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString());
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString() != VERZE_DB_SOUBORU)
             {
-                Console.WriteLine("Prov√°d√≠m aktualizaci DB");
+                DebugLogger.Log(DebugCategory.GENERAL, "Prov·dÌm aktualizaci DB");
 
                 
 
@@ -9571,7 +9941,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 if (SQL_VERIFY_IF_EXIST("Agecategories", "NAME", "---") == false)
                 {
                     SQL_SAVESOUTEZDATA("insert into Agecategories (ID,NAME,CUSTOM) values ('4','65+','1');");
-                    SQL_SAVESOUTEZDATA("insert into Agecategories (ID,NAME,CUSTOM) values ('5','≈ΩENY','1');");
+                    SQL_SAVESOUTEZDATA("insert into Agecategories (ID,NAME,CUSTOM) values ('5','éENY','1');");
                     SQL_SAVESOUTEZDATA("insert into Agecategories (ID,NAME,CUSTOM) values ('100','---','1');");
                 }
 
@@ -9622,7 +9992,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             }
             catch (SQLiteException myException)
             {
-                Console.WriteLine("Message: " + myException.Message + "\n");
+                DebugLogger.Log(DebugCategory.GENERAL, "Message: " + myException.Message + "\n");
             }
 
             if (_tmpvysledek != "")
@@ -9717,6 +10087,29 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
         private static Random random = new Random();
+
+        private static string BuildInternetUrl(string baseUrl, params Tuple<string, string>[] query)
+        {
+            var sb = new StringBuilder(baseUrl);
+            if (query != null && query.Length > 0)
+            {
+                sb.Append(baseUrl.Contains("?") ? "&" : "?");
+                for (int i = 0; i < query.Length; i++)
+                {
+                    if (i > 0)
+                    {
+                        sb.Append("&");
+                    }
+
+                    sb.Append(Uri.EscapeDataString(query[i].Item1));
+                    sb.Append("=");
+                    sb.Append(Uri.EscapeDataString(query[i].Item2 ?? string.Empty));
+                }
+            }
+
+            return sb.ToString();
+        }
+
         public void FUNCTION_GENERATE_RANDOM_STRING(int length)
         {
 
@@ -9779,7 +10172,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         public async void FUNCTION_SACLOCK_SETTIMETO_CLOCK(int clockid, float seconds, bool timeout)
         {
             if (timeout is true) { await Task.Delay(110); }
-            Console.WriteLine("AT1+CNTSET=" + clockid + "," + seconds);
+            DebugLogger.Log(DebugCategory.GENERAL, "AT1+CNTSET=" + clockid + "," + seconds);
             _serialPortWrite("AT1+CNTSET=" + clockid + "," + seconds, false);
 
 
@@ -9839,20 +10232,40 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
         {
 //            await Task.Delay(101);
 
-            _serialPortWrite("AT1+CNTUP="+clockid, false);
-
-        }
 
 
-
-        public async void FUNCTION_SACLOCK_SETTEXT(int textid, string text)
-        {
-
-            _serialPortWrite("AT1+TEXTT=" + textid+ "," + text, false);
-        }
+            }
 
 
-        public async void FUNCTION_SACLOCK_STOPCOUNT(int clockid)
+
+            public async void FUNCTION_SACLOCK_SETTEXT(int textid, string text)
+            {
+                // Zobrazit text pouze pokud NENÕ PRE_MAIN (p¯Ìpravn˝ odpoËet)
+                // Text se zobrazÌ p¯i MAIN nebo MAIN_FINAL ËasovaËi
+                if (BIND_TYPEOFCLOCK != "PRE_MAIN")
+                {
+                    _serialPortWrite("AT1+TEXTT=" + textid + "," + text, false);
+                    DebugLogger.Log(DebugCategory.LED_CLOCK, "LED Text zobrazeno (typ ËasovaËe: " + BIND_TYPEOFCLOCK + "): " + text);
+                }
+                else
+                {
+                    // P¯i PRE_MAIN smazat text (poslat pr·zdn˝ ¯etÏzec)
+                    _serialPortWrite("AT1+TEXTT=" + textid + ",", false);
+                    DebugLogger.Log(DebugCategory.LED_CLOCK, "LED Text skryt p¯i PRE_MAIN ËasovaËi");
+                }
+            }
+
+            /// <summary>
+            /// Aktualizuje zobrazenÌ R/G textu na LED hodin·ch podle aktu·lnÌho stavu ËasovaËe
+            /// </summary>
+            public void FUNCTION_UPDATE_RG_TEXT_VISIBILITY()
+            {
+                // Aktualizovat zobrazenÌ R/G textu podle aktu·lnÌho typu ËasovaËe
+                FUNCTION_SACLOCK_SETTEXT(0, "R/G : " + BIND_SELECTED_ROUND + "/" + BIND_SELECTED_GROUP);
+            }
+
+
+            public async void FUNCTION_SACLOCK_STOPCOUNT(int clockid)
         {
 
 
@@ -9946,7 +10359,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -9991,7 +10404,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
                 html_body_withrightdata = html_body;
-                Console.WriteLine(html_body_withrightdata);
+                DebugLogger.Log(DebugCategory.GENERAL, html_body_withrightdata.ToString());
 
                 html_body_withrightdata = html_body_withrightdata.Replace("@USERNAME", Players[i].LASTNAME + " " + Players[i].FIRSTNAME);
                 html_body_withrightdata = html_body_withrightdata.Replace("@CONTESTNAME", BIND_SQL_SOUTEZ_NAZEV + " - " + BIND_SQL_SOUTEZ_KATEGORIE);
@@ -10011,7 +10424,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(directory + "/flags/" + Players[i].COUNTRY + ".png");
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
 
 
@@ -10067,7 +10480,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10113,7 +10526,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
                 html_body_withrightdata = html_body;
-                Console.WriteLine(html_body_withrightdata);
+                DebugLogger.Log(DebugCategory.GENERAL, html_body_withrightdata.ToString());
 
                 html_body_withrightdata = html_body_withrightdata.Replace("@USERNAME", Players[i].LASTNAME + " " + Players[i].FIRSTNAME);
                 html_body_withrightdata = html_body_withrightdata.Replace("@CONTESTNAME", BIND_SQL_SOUTEZ_NAZEV + " - " + BIND_SQL_SOUTEZ_KATEGORIE);
@@ -10133,7 +10546,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(directory + "/flags/" + Players[i].COUNTRY + ".png");
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
 
 
@@ -10181,7 +10594,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10220,13 +10633,13 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             html_body_complete = $@"<table>
                 <th>Pozice</th>
-                <th>Soutƒõ≈æ√≠c√≠</th>
-                <th class='visibility_{visibility[0]}'>St√°t</th>
+                <th>SoutÏûÌcÌ</th>
+                <th class='visibility_{visibility[0]}'>St·t</th>
                 <th class='visibility_{visibility[1]}'>ID</th>
                 <th class='visibility_{visibility[2]}'>AGECAT</th>
-                <th>Celkov√© sc√≥re</th>
+                <th>CelkovÈ scÛre</th>
                 <th class='visibility_{visibility[3]}'>G.Pen</th>
-                <th class='visibility_{visibility[4]}'>Ztr√°ta</th>
+                <th class='visibility_{visibility[4]}'>Ztr·ta</th>
                 <th class='visibility_{visibility[5]}'>%</th>
                 <th class='visibility_{visibility[6]}'>Kolo 1</th>
                 <th class='visibility_{visibility[7]}'>Kolo 2</th>
@@ -10256,7 +10669,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
           </table>";
 
             html_body_withrightdata = "";
-            Console.WriteLine(Players_Baseresults.Count());
+            DebugLogger.Log(DebugCategory.GENERAL, Players_Baseresults.Count().ToString());
             for (int i = 0; i < Players_Baseresults.Count(); i++)
             {
 
@@ -10334,7 +10747,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(Players_Baseresults[i].FLAG);
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
             }
 
@@ -10376,7 +10789,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10429,14 +10842,14 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 html_body_withrightdata = $@"KOLO  {BIND_ROUNDS_IN_RESULTS} SKUPINA {i + 1}<br>
                 <table>
-                <th>Startovi≈°tƒõ</th>
-                <th>Soutƒõ≈æ√≠c√≠</th>
+                <th>StartoviötÏ</th>
+                <th>SoutÏûÌcÌ</th>
                 <th>Minuty</th>
-                <th>Vte≈ôiny</th>
-                <th>V√Ω≈°ka</th>
-                <th>P≈ôist√°n√≠</th>
-                <th>Surov√© sk√≥re</th>
-                <th>P≈ôepoƒçten√© sk√≥re</th>
+                <th>Vte¯iny</th>
+                <th>V˝öka</th>
+                <th>P¯ist·nÌ</th>
+                <th>SurovÈ skÛre</th>
+                <th>P¯epoËtenÈ skÛre</th>
 
 
 
@@ -10450,7 +10863,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
 
 
-                Console.WriteLine(Players_Actual_SelectedRoundandGroup.Count());
+                DebugLogger.Log(DebugCategory.GENERAL, Players_Actual_SelectedRoundandGroup.Count().ToString());
                 for (int u = 0; u < Players_Actual_SelectedRoundandGroup.Count(); u++)
                 {
 
@@ -10485,7 +10898,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                     //byte[] imageArray = System.IO.File.ReadAllBytes(Players_Actual_SelectedRoundandGroup[u].PLAYERDATA);
                     //string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                    //Console.WriteLine(base64ImageRepresentation);
+                    //DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                     //html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
                 }
                 html_body_withrightdata = html_body_withrightdata + "</table>";
@@ -10539,7 +10952,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10577,15 +10990,15 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             html_body_complete = $@"<table>
                 <th>Pozice</th>
-                <th>Soutƒõ≈æ√≠c√≠</th>
-                <th class='visibility_{visibility[0]}'>St√°t</th>
+                <th>SoutÏûÌcÌ</th>
+                <th class='visibility_{visibility[0]}'>St·t</th>
                 <th class='visibility_{visibility[1]}'>ID</th>
                 <th class='visibility_{visibility[2]}'>NAT lic.</th>
                 <th class='visibility_{visibility[3]}'>FAI lic.</th>
                 <th class='visibility_{visibility[4]}'>AGECAT</th>
                 <th class='visibility_{visibility[5]}'>G.Pen</th>
-                <th class='visibility_{visibility[6]}'>F.sc√≥re</th>
-                <th class='visibility_{visibility[7]}'>F.Ztr√°ta</th>
+                <th class='visibility_{visibility[6]}'>F.scÛre</th>
+                <th class='visibility_{visibility[7]}'>F.Ztr·ta</th>
                 <th class='visibility_{visibility[8]}'>F1</th>
                 <th class='visibility_{visibility[9]}'>F2</th>
                 <th class='visibility_{visibility[10]}'>F3</th>
@@ -10593,8 +11006,8 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
                 <th class='visibility_{visibility[12]}'>F5</th>
                 <th class='visibility_{visibility[13]}'>Bonus</th>
                 <th class='visibility_{visibility[14]}'>1000</th>
-                <th class='visibility_{visibility[15]}'>Z.sc√≥re</th>
-                <th class='visibility_{visibility[16]}'>Z.Ztr√°ta</th>
+                <th class='visibility_{visibility[15]}'>Z.scÛre</th>
+                <th class='visibility_{visibility[16]}'>Z.Ztr·ta</th>
                 <th class='visibility_{visibility[17]}'>Z.%</th>
       <th class='visibility_{visibility[18]}'>Kolo 1</th>
 <th class='visibility_{visibility[19]}'>Kolo 2</th>
@@ -10720,7 +11133,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(Players_Baseresults_Complete[i].FLAG);
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
             }
             html_body_complete = html_body_complete.Replace("@BODY", html_body_withrightdata);
@@ -10761,7 +11174,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_all;
 
 
-            Console.WriteLine("Players_Finalresults.Count" + Players_Finalresults.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players_Finalresults.Count" + Players_Finalresults.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10799,15 +11212,15 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             html_body_complete = $@"<table>
                 <th>Pozice</th>
-                <th>Soutƒõ≈æ√≠c√≠</th>
-                <th class='visibility_{visibility[0]}'>St√°t</th>
+                <th>SoutÏûÌcÌ</th>
+                <th class='visibility_{visibility[0]}'>St·t</th>
                 <th class='visibility_{visibility[1]}'>ID</th>
                 <th class='visibility_{visibility[2]}'>NAT lic.</th>
                 <th class='visibility_{visibility[3]}'>FAI lic.</th>
                 <th class='visibility_{visibility[4]}'>AGECAT</th>
                 <th class='visibility_{visibility[5]}'>G.Pen</th>
-                <th>Celkov√© score</th>
-                <th class='visibility_{visibility[6]}'>Ztr√°ta</th>
+                <th>CelkovÈ score</th>
+                <th class='visibility_{visibility[6]}'>Ztr·ta</th>
                 <th class='visibility_{visibility[7]}'>F1</th>
                 <th class='visibility_{visibility[8]}'>F2</th>
                 <th class='visibility_{visibility[9]}'>F3</th>
@@ -10868,7 +11281,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(Players_Finalresults[i].FLAG);
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
             }
             html_body_complete = html_body_complete.Replace("@BODY", html_body_withrightdata);
@@ -10907,10 +11320,10 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_main;
             string html_body;
             string html_body_withrightdata;
-            Console.WriteLine(graph_name);
+            DebugLogger.Log(DebugCategory.GENERAL, graph_name.ToString());
             
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -10965,7 +11378,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
           </table>";
 
             html_body_withrightdata = "";
-            Console.WriteLine(Players_statistics.Count());
+            DebugLogger.Log(DebugCategory.GENERAL, Players_statistics.Count().ToString());
             for (int i = 0; i < Players_statistics.Count(); i++)
             {
 
@@ -11026,7 +11439,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 byte[] imageArray = System.IO.File.ReadAllBytes(Players_statistics[i].FLAG);
                 string base64ImageRepresentation = Convert.ToBase64String(imageArray);
-                Console.WriteLine(base64ImageRepresentation);
+                DebugLogger.Log(DebugCategory.GENERAL, base64ImageRepresentation.ToString());
                 html_body_withrightdata = html_body_withrightdata.Replace("@FLAG", "data:image/png;base64," + base64ImageRepresentation);
             }
             html_body_complete = html_body_complete.Replace("@BODY", html_body_withrightdata);
@@ -11034,29 +11447,29 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             if (graph_name == "statistics_landing")
             {
-                string datadografu = SQL_READSOUTEZDATA_GETALL("select cast(landing as text) || \" bod≈Ø \", cast(count(landing) as text) from score where userid > 0 and prep > 0 and rnd <= " + to_round  + " group by landing", ",", ",", 2, "[", "]");
-                Console.WriteLine(datadografu);
+                string datadografu = SQL_READSOUTEZDATA_GETALL("select cast(landing as text) || \" bod˘ \", cast(count(landing) as text) from score where userid > 0 and prep > 0 and rnd <= " + to_round  + " group by landing", ",", ",", 2, "[", "]");
+                DebugLogger.Log(DebugCategory.GENERAL, datadografu.ToString());
                 html_body_complete = html_body_complete +
-                    vytvor_graf_google("Pomƒõr p≈ôist√°n√≠ v soutƒõ≈æ√≠", "xnone", datadografu, "ColumnChart", "['xx', 'Poƒçet']");
+                    vytvor_graf_google("PomÏr p¯ist·nÌ v soutÏûÌ", "xnone", datadografu, "ColumnChart", "['xx', 'PoËet']");
             }
 
 
             if (graph_name == "statistics_flighttime")
             {
                 string datadografu = SQL_READSOUTEZDATA_GETALL("select cast('kolo:' || rnd as text), cast (max((minutes*60)+seconds) as text), cast(min((minutes*60)+seconds) as text), cast((sum(((minutes*60)+seconds)) )/(count(rnd))as text) from Score where rnd <= " + to_round  + " and minutes >0 and seconds >0 group by rnd ", ",", ",", 4, "[", "]");
-                Console.WriteLine(datadografu);
+                DebugLogger.Log(DebugCategory.GENERAL, datadografu.ToString());
                 html_body_complete = html_body_complete +
-                    vytvor_graf_google("Max / min / avg. letov√© ƒçasy", "xnone", datadografu, "AreaChart", "['kolo', 'max', 'min', 'average']") +
-                    vytvor_graf_google("Max / min / avg. letov√© ƒçasy", "xnone", datadografu, "ColumnChart", "['kolo', 'max', 'min', 'average']");
+                    vytvor_graf_google("Max / min / avg. letovÈ Ëasy", "xnone", datadografu, "AreaChart", "['kolo', 'max', 'min', 'average']") +
+                    vytvor_graf_google("Max / min / avg. letovÈ Ëasy", "xnone", datadografu, "ColumnChart", "['kolo', 'max', 'min', 'average']");
             }
 
             if (graph_name == "statistics_averageheights")
             {
                 string datadografu = SQL_READSOUTEZDATA_GETALL("select cast('kolo:' || rnd as text), cast (max(height) as text), cast(min(height) as text), cast((sum(height))/(count(rnd))as text) as prumer from Score where rnd <= " + to_round + " and minutes >0 and seconds >0 group by rnd ", ",", ",", 4, "[", "]");
-                Console.WriteLine(datadografu);
+                DebugLogger.Log(DebugCategory.GENERAL, datadografu.ToString());
                 html_body_complete = html_body_complete +
-                    vytvor_graf_google("Max / min / avg. v√Ω≈°ky", "xnone", datadografu, "AreaChart", "['kolo', 'max', 'min', 'average']") +
-                    vytvor_graf_google("Max / min / avg. v√Ω≈°ky", "xnone", datadografu, "ColumnChart", "['kolo', 'max', 'min', 'average']");
+                    vytvor_graf_google("Max / min / avg. v˝öky", "xnone", datadografu, "AreaChart", "['kolo', 'max', 'min', 'average']") +
+                    vytvor_graf_google("Max / min / avg. v˝öky", "xnone", datadografu, "ColumnChart", "['kolo', 'max', 'min', 'average']");
             }
 
 
@@ -11113,7 +11526,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_body_withrightdata;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -11232,7 +11645,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
             string html_body_withrightdata;
 
 
-            Console.WriteLine("Players.Count" + Players.Count);
+            DebugLogger.Log(DebugCategory.GENERAL, "Players.Count" + Players.Count);
 
             string path = System.Reflection.Assembly.GetExecutingAssembly().Location;
             var directory = System.IO.Path.GetDirectoryName(path);
@@ -11304,7 +11717,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
             installProcess.WaitForExit();
                 // Check for sucessful completion
-            Console.WriteLine("PDF vytvo≈ôeno ");
+            DebugLogger.Log(DebugCategory.GENERAL, "PDF vytvo¯eno ");
 
             }
 
@@ -11327,7 +11740,7 @@ ThemeManager.Current.ChangeTheme(System.Windows.Application.Current, pozadi[pouz
 
                 installProcess.WaitForExit();
                 // Check for sucessful completion
-                Console.WriteLine("PDF vytvo≈ôeno ");
+                DebugLogger.Log(DebugCategory.GENERAL, "PDF vytvo¯eno ");
 
             }
 
@@ -11414,7 +11827,7 @@ var data = google.visualization.arrayToDataTable([
 var options = {{
   title: 'House Prices vs. Size',
   hAxis: {{title: 'kolo'}},
-  vAxis: {{title: 'v√Ω≈°ka v metrech'}},
+  vAxis: {{title: 'v˝öka v metrech'}},
   legend: 'none'
 }};
 // Draw
